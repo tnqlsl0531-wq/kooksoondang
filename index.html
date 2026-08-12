@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="kooksoondang" />
+    <meta name="keywords" content="kooksoondang" />
+    <meta name="author" content="kooksoondang" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://jin0484.github.io/kooksoondang/" />
+    <meta name="theme-color" content="#f29556" />
+
+    <!-- 파비콘 세트 (/favicon 폴더에 업로드) -->
+    <link rel="icon" type="image/png" href="asset/img/favicon.png" />
+    <link rel="apple-touch-icon" href="asset/img/favicon.png" />
+
+    <!-- 오픈그래프 (카카오톡/페이스북 등 공유 미리보기) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="kooksoondang" />
+    <meta property="og:title" content="kooksoondang" />
+    <meta property="og:description" content="kooksoondang" />
+    <meta property="og:url" content="https://jin0484.github.io/kooksoondang/" />
+    <meta property="og:image" content="https://jin0484.github.io/kooksoondang/asset/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <title>kooksoondang</title>
+    <link rel="stylesheet" href="common/reset.css">
+    <!-- 페이지 전환 덮개. 첫 프레임부터 덮여 있어야 하므로 다른 스타일보다 먼저 읽어 둠 -->
+    <link rel="stylesheet" href="common/page_transition.css">
+    <link rel="stylesheet" href="index.css">
+    <script src="common/page_transition.js" defer></script>
+    <script src="index.js" defer></script>
+</head>
+
+<body>
+    <div class="intro">
+        <!-- muted 가 있어야 브라우저가 자동 재생을 허용하고, playsinline 이 있어야 ios 에서 전체 화면으로 튀지 않음.
+             끝나면 인증 화면으로 넘어가야 하므로 loop 는 두지 않음 -->
+        <video class="intro_video" src="asset/video/kooksoondang_intro.mp4" autoplay muted playsinline
+            preload="auto"></video>
+        <!-- 영상만 건너뜀. 인증은 건너뛸 수 없으므로 링크가 아니라 버튼임 -->
+        <button type="button" class="intro_skip">Skip &rsaquo;</button>
+    </div>
+
+    <!--
+        19세 인증. 영상이 끝나면 index.js 가 hidden 을 떼어 드러냄.
+        data-pass = YES 를 눌렀을 때 갈 곳
+    -->
+    <section class="age_gate" id="age_gate" data-pass="test/test.html" hidden>
+        <div class="age_gate_curve" aria-hidden="true"></div>
+
+        <div class="age_gate_inner">
+            <!-- 질문 화면 -->
+            <div class="age_gate_view" data-view="ask">
+                <h1 class="age_gate_title">Are you of legal drinking age?</h1>
+                <div class="age_gate_actions">
+                    <button type="button" class="age_gate_btn" data-answer="yes">YES</button>
+                    <button type="button" class="age_gate_btn" data-answer="no">NO</button>
+                </div>
+            </div>
+
+            <!-- NO 를 눌렀을 때. 글은 왼쪽에 몰아 두고 오른쪽에 캐릭터를 세움 -->
+            <div class="age_gate_view age_gate_deny" data-view="deny" hidden>
+                <div class="age_gate_deny_text">
+                    <h1 class="age_gate_title">Please come back later</h1>
+                    <p class="age_gate_desc">
+                        You must be 19 or older to enter.<br>
+                        See you next time!
+                    </p>
+                    <button type="button" class="age_gate_back" data-answer="back">Choose again</button>
+                </div>
+
+                <!-- 파일 이름에 띄어쓰기가 있어 %20 으로 적어 둠 -->
+                <img class="age_gate_deny_character" src="test/test_asset/주먹쥔_화난%201.png"
+                    data-frames="test/test_asset/주먹쥔_화난%201.png,test/test_asset/주먹쥔_화난%202.png"
+                    data-frame-ms="300" alt="" aria-hidden="true">
+            </div>
+        </div>
+
+        <img class="age_gate_logo" src="asset/logo/logo.svg" alt="kooksoondang">
+    </section>
+</body>
+
+</html>

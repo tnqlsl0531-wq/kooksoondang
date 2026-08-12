@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="kooksoondang" />
+    <meta name="keywords" content="kooksoondang" />
+    <meta name="author" content="kooksoondang" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://jin0484.github.io/kooksoondang/" />
+    <meta name="theme-color" content="#f29556" />
+
+    <!-- 파비콘 세트 (/favicon 폴더에 업로드) -->
+    <link rel="icon" type="image/png" href="asset/img/favicon.png" />
+    <link rel="apple-touch-icon" href="asset/img/favicon.png" />
+
+    <!-- 오픈그래프 (카카오톡/페이스북 등 공유 미리보기) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="kooksoondang" />
+    <meta property="og:title" content="kooksoondang" />
+    <meta property="og:description" content="kooksoondang" />
+    <meta property="og:url" content="https://jin0484.github.io/kooksoondang/" />
+    <meta property="og:image" content="https://jin0484.github.io/kooksoondang/asset/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <title>What's in my glass? | kooksoondang</title>
+    <link rel="stylesheet" href="../common/reset.css">
+    <link rel="stylesheet" href="../common/common.css">
+    <!-- 페이지 전환 덮개. 첫 프레임부터 덮여 있어야 하므로 다른 스타일보다 먼저 읽어 둠 -->
+    <link rel="stylesheet" href="../common/page_transition.css">
+    <!-- common.css 의 --font-Pretendard 는 선언만 되어 있고 로드되는 곳이 없어서 이 페이지에서 받아 씀 -->
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+    <link rel="stylesheet" href="test.css">
+    <script src="../common/page_transition.js" defer></script>
+</head>
+
+<body>
+    <!--
+        스토리형 테스트.
+        화면 하나가 피그마 프레임 하나에 대응하고, 선택지를 누르면 그 선택지 전용 화면으로 넘어감.
+        - data-next  : 눌렀을 때 이동할 화면 id ("q4", "result" 는 test.js 가 상태 보고 계산)
+        - data-set   : 이동하면서 기록할 답 (key:value)
+        배경 일러스트는 아직 안 넣었고 구조/분기만 잡아 둔 상태.
+    -->
+    <main class="test" id="test">
+
+        <!-- ===================== 인트로 ===================== -->
+        <section class="screen screen_intro" id="intro">
+            <div class="intro_text">
+                <!-- 메인 히어로와 같은 인트로 연출:
+                     제목이 물결로 차오르고 -> 잔이 획순대로 그려지고 -> 설명 문구가 한 글자씩 들어옴.
+                     구조(제목 줄 분리 + 잔 svg)는 main.html 의 .hero_title_wrap 과 동일 -->
+                <div class="intro_title_wrap">
+                    <h1 class="intro_title">
+                        <span class="line line_regular">WHAT&rsquo;S IN</span>
+                        <span class="line line_hand">MY</span>
+                        <span class="line line_bold">GLASS?</span>
+                    </h1>
+                    <svg class="intro_cup" viewBox="0 0 91.2508 56.7487" fill="none" aria-hidden="true"
+                        focusable="false">
+                        <path pathLength="1"
+                            d="M10.1064 5.89869C11.068 5.89869 12.3327 5.70637 14.1233 5.41497C15.1361 5.25015 16.3947 5.3159 25.9336 4.64277C35.4724 3.96965 53.2622 2.6234 62.8593 1.97795C73.3127 1.27493 74.8867 1.52775 76.0508 1.62391C76.8791 1.69233 77.8006 2.11054 79.109 2.78366C83.3123 4.94614 81.108 10.4503 81.8831 13.2696C82.7886 16.5631 83.2468 19.1922 83.7305 21.8643C84.1861 24.3808 83.7335 26.2935 83.4916 26.9229C82.7153 28.9432 80.3387 31.0462 78.1561 33.475C76.383 35.4482 74.4175 37.1655 71.8926 38.7725C70.6305 39.5758 68.0156 40.1814 64.9107 41.1022C62.8801 41.7045 59.5738 43.2848 54.9654 44.8379C52.0512 45.8201 47.2478 45.8199 41.2785 45.7719C36.5133 45.7335 33.8202 44.7534 29.6096 42.8244C26.9404 41.6016 22.4383 38.6866 19.8201 37.1072C16.6785 35.2121 14.2064 32.7275 10.8101 29.0909C7.24764 25.2762 5.46157 21.5641 3.99002 18.5817C3.29628 17.1757 2.72827 15.812 2.04641 14.1131C1.94733 13.2885 1.75501 12.6037 1.51169 11.8781C1.4607 11.441 1.55686 10.8641 2.23873 9.97823"
+                            stroke="#F29556" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        <path pathLength="1"
+                            d="M31.0861 41.4486C31.3775 48.1216 31.5698 54.3633 32.1016 54.898C33.2332 56.0359 36.9839 54.0836 41.0766 53.5911C42.049 53.4741 43.1091 53.3026 46.0099 53.1555C48.9108 53.0083 53.6226 52.9122 56.5308 52.7665C60.4104 52.5721 63.2183 52.2303 66.2751 52.1341C68.1037 52.0766 71.1763 51.6475 74.9645 51.5033C76.2596 51.4539 76.2525 51.0705 76.1082 50.6334C75.4472 48.6304 74.6032 47.3815 73.9242 45.6316C73.3567 44.1691 72.5634 42.9114 71.7883 41.5025C70.7159 40.1898 70.5236 38.8319 69.8447 37.423C69.6494 37.0806 69.4571 36.7921 68.6762 35.9121"
+                            stroke="#F29556" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        <path pathLength="1"
+                            d="M66.4767 14.0954C66.731 14.0954 66.9853 14.0954 68.8457 14.0699C70.706 14.0445 74.1647 13.9936 76.9383 13.8149C79.7119 13.6361 81.6956 13.3309 83.0735 13.1737C84.4514 13.0165 85.1635 13.0165 85.454 13.0928C85.7446 13.169 85.592 13.3216 85.2336 13.502C84.8753 13.6823 84.3158 13.8858 82.6542 14.372C80.9927 14.8583 78.2461 15.6213 75.8902 16.4212C73.5343 17.2211 71.6524 18.035 70.5049 18.5559C68.9852 19.2458 68.3802 19.7443 68.122 20.1805C67.9293 20.5061 68.7871 20.5689 69.12 20.5943C69.5102 20.6241 72.104 20.723 76.0312 20.7739C78.1835 20.8017 79.4175 21.0313 80.6983 21.133C82.1097 21.2451 83.9844 21.6986 85.9858 21.8266C88.2045 22.1102 89.2865 22.2119 89.5431 22.2897C89.6472 22.2658 89.698 22.1133 89.7504 21.956"
+                            stroke="#F29556" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        <path pathLength="1"
+                            d="M70.6368 29.2002C71.5524 29.4545 72.4679 29.7088 74.8215 29.8907C77.1751 30.0726 80.9389 30.1743 82.8525 30.1504C84.766 30.1265 84.7151 29.9739 84.6627 29.8167"
+                            stroke="#F29556" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <div class="intro_body">
+                    <p class="intro_desc">
+                        Step into a mysterious Joseon tavern with Kooksoondang's quiz!<br>
+                        Choose your path to reveal if you're a poetic scholar or a lively wanderer.
+                    </p>
+                    <div class="intro_actions">
+                        <button type="button" class="btn_start" data-next="q1">TEST START</button>
+                        <!-- 메인으로 나가는 길. 새 탭 열기 같은 브라우저 기본 동작을 살리려고 a 로 둠 -->
+                        <a class="btn_home" href="../main/main.html">MAIN</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 현재 보이는 오른쪽 자리에서 출발해 왼쪽으로 200px 이동한 자리에 멈추는 할머니.
+                 걸음(그림 갈아 끼우기)은 test.js 의 flipbook 이, 자리 이동은 css 의 intro_walk 가 맡음.
+                 walk1 > walk2 > walk3 > walk2 를 되풀이하므로 이어 보면 1-2-3-2-1-2-3-2… 로 걷는 모양이 됨 -->
+            <img class="intro_walker" src="test_asset/walk1.png" alt=""
+                data-frames="test_asset/walk1.png, test_asset/walk2.png, test_asset/walk3.png, test_asset/walk2.png"
+                data-frame-ms="320">
+
+            <!-- 할머니 머리 왼쪽에 뜨는 말풍선(test_asset/text.svg).
+                 획을 그리는 연출을 주려면 path 를 css 로 만져야 해서 파일을 그대로 끼워 넣음.
+                 pathLength="1" 은 획 길이를 1 로 맞춰 stroke-dashoffset 을 1 -> 0 으로 다룰 수 있게 함
+                 (잔 그림 .intro_cup 과 같은 방식).
+                 자리 잡기는 css 가 할머니가 서는 자리를 기준으로 계산함 -->
+            <svg class="intro_bubble" viewBox="0 0 246 78" fill="none" role="img"
+                aria-label="What kind of drink do you fancy?" focusable="false">
+                <path pathLength="1"
+                    d="M191.106 62.1799C197.339 66.5493 213.241 75.2175 218.988 76.022C228.333 77.3301 215.331 62.9821 214.548 60.2335C214.197 59.001 213.453 58.2634 216.247 57.5509C225.084 55.2968 233.866 54.951 237.636 53.5401C249.505 49.0986 240.189 17.4001 237.671 10.9238C237.181 9.66139 237.037 8.56687 202.699 6.91535C168.362 5.26383 99.8475 3.08383 63.3065 2.03865C24.2799 0.922383 20.6171 1.77677 17.4084 2.48456C12.2929 3.61298 7.87681 2.88093 5.68029 3.42829C4.54134 3.71211 3.48377 4.44279 2.92225 5.7758C0.303678 11.9922 1.72844 33.9908 3.76689 47.3776C4.12786 49.7481 15.4738 51.0062 32.9068 52.4171C40.5453 53.0353 45.6683 54.1394 55.1669 54.7764C64.6655 55.4134 78.3684 55.7248 88.2303 56.3524C98.0922 56.98 103.698 57.9143 113.281 58.5513C122.865 59.1883 136.256 59.4997 147.437 60.3609C158.618 61.222 167.182 62.6234 172.061 63.3454C176.94 64.0673 177.875 64.0673 180.253 65.0111"
+                    stroke="#F8981C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <text class="intro_bubble_text" x="123" y="35" text-anchor="middle">
+                    What kind of drink do you fancy?
+                </text>
+            </svg>
+        </section>
+
+        <!-- ===================== Q1. 신분 ===================== -->
+        <section class="screen screen_question screen_dim screen_pick" id="q1" data-step="1">
+            <p class="question">Choose the station you desire to hold.</p>
+
+            <!-- 그림과 답 상자를 한 덩어리로 묶어 둠. 그림을 눌러도 그 답이 골라짐 -->
+            <div class="picks">
+                <!-- .pick_figure 는 바닥 그림자를 그림 발밑에 붙여 두기 위한 자리. 그림과 크기가 같음 -->
+                <!-- data-wipe: 누른 쪽에서 반대쪽으로 화면을 쓸며 넘어감 (ltr = 왼→오) -->
+                <button type="button" class="pick" data-set="rank:yangban" data-next="q2_yangban" data-wipe="ltr">
+                    <span class="pick_figure">
+                        <img class="pick_img" src="test_asset/Yangban1.png" alt=""
+                            data-frames="test_asset/Yangban1.png, test_asset/Yangban2.png" data-frame-ms="500">
+                    </span>
+                    <span class="choice">Yangban (Aristocrats)</span>
+                </button>
+                <button type="button" class="pick" data-set="rank:pyeongmin" data-next="q2_pyeongmin" data-wipe="rtl">
+                    <span class="pick_figure">
+                        <img class="pick_img" src="test_asset/Pyeongmin1.png" alt=""
+                            data-frames="test_asset/Pyeongmin1.png, test_asset/Pyeongmin2.png" data-frame-ms="500">
+                    </span>
+                    <span class="choice">Pyeongmin (Commoners)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================== Q2. 동행 ===================== -->
+        <section class="screen screen_question screen_dim" id="q2_yangban" data-step="2">
+            <p class="question">
+                <span>Welcome, traveler.<br>Thanks for coming all this way.</span>
+                <span>Drinking alone today, or with companions?</span>
+            </p>
+            <img class="mate_preview mate_preview_alone" src="test_asset/양반혼자.png" alt="" aria-hidden="true"
+                data-hover-frames="test_asset/양반혼자.png, test_asset/양반혼자1.png"
+                data-hover-frame-ms="300">
+            <img class="mate_preview mate_preview_together" src="test_asset/양반같이.png" alt="" aria-hidden="true"
+                data-hover-frames="test_asset/양반같이.png, test_asset/양반같이2.png"
+                data-hover-frame-ms="300">
+            <!-- data-wipe="ttb": 위에서 아래로 쓸어 내리며 넘어감 -->
+            <div class="choices">
+                <button type="button" class="choice" data-set="mate:alone" data-next="q3_yangban"
+                    data-wipe="ttb" data-hover-animate=".mate_preview_alone">
+                    I want to enjoy alone.
+                </button>
+                <button type="button" class="choice" data-set="mate:together" data-next="q3_yangban"
+                    data-wipe="ttb" data-hover-animate=".mate_preview_together">
+                    I want to enjoy with my friends
+                </button>
+            </div>
+        </section>
+
+        <section class="screen screen_question screen_dim" id="q2_pyeongmin" data-step="2">
+            <p class="question">
+                <span>Welcome, traveler.<br>Thanks for coming all this way.</span>
+                <span>Drinking alone today, or with companions?</span>
+            </p>
+            <img class="mate_preview mate_preview_alone" src="test_asset/평민혼자.png" alt="" aria-hidden="true"
+                data-hover-frames="test_asset/평민혼자.png, test_asset/평민혼자2.png"
+                data-hover-frame-ms="300">
+            <img class="mate_preview mate_preview_together" src="test_asset/평민같이.png" alt="" aria-hidden="true"
+                data-hover-frames="test_asset/평민같이.png, test_asset/평민같이2.png"
+                data-hover-frame-ms="300">
+            <!-- data-wipe="ttb": 위에서 아래로 쓸어 내리며 넘어감 -->
+            <div class="choices">
+                <button type="button" class="choice" data-set="mate:alone" data-next="q3_pyeongmin"
+                    data-wipe="ttb" data-hover-animate=".mate_preview_alone">
+                    I want to enjoy alone.
+                </button>
+                <button type="button" class="choice" data-set="mate:together" data-next="q3_pyeongmin"
+                    data-wipe="ttb" data-hover-animate=".mate_preview_together">
+                    I want to enjoy with my friends
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================== Q3. 술 종류 ===================== -->
+        <section class="screen screen_question screen_dim" id="q3_yangban" data-step="3">
+            <!-- 배경 그림 위 탁자에 올려 두는 술. 자리 잡는 법은 test.css 의 .stage / .drink 참고 -->
+            <div class="stage" aria-hidden="true">
+                <img class="drink drink_beer" src="test_asset/맥주.png" alt=""
+                    data-hover-frames="test_asset/맥주.png, test_asset/맥주1.png, test_asset/맥주2.png, test_asset/맥주3.png"
+                    data-hover-frame-ms="300">
+                <img class="drink drink_whiskey" src="test_asset/위스키.png" alt="">
+                <img class="drink drink_wine" src="test_asset/와인.png" alt=""
+                    data-hover-frames="test_asset/와인.png, test_asset/와인1.png, test_asset/와인2.png, test_asset/와인3.png"
+                    data-hover-frame-ms="300">
+                <img class="drink drink_wineglass" src="test_asset/와인잔.png" alt="">
+                <img class="drink drink_cocktail" src="test_asset/칵테일.png" alt=""
+                    data-hover-frames="test_asset/칵테일.png, test_asset/칵테일1.png, test_asset/칵테일2.png, test_asset/칵테일3.png"
+                    data-hover-frame-ms="300">
+            </div>
+
+            <p class="question">What type of drink do you prefer?</p>
+            <div class="choices">
+                <button type="button" class="choice" data-set="drink:beer" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_beer">Beer</button>
+                <button type="button" class="choice" data-set="drink:wine" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_wine">Whiskey / Wine</button>
+                <button type="button" class="choice" data-set="drink:cocktail" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_cocktail">Cocktail</button>
+            </div>
+        </section>
+
+        <section class="screen screen_question screen_dim" id="q3_pyeongmin" data-step="3">
+            <div class="stage" aria-hidden="true">
+                <img class="drink drink_beer" src="test_asset/맥주.png" alt=""
+                    data-hover-frames="test_asset/맥주.png, test_asset/맥주1.png, test_asset/맥주2.png, test_asset/맥주3.png"
+                    data-hover-frame-ms="300">
+                <img class="drink drink_whiskey" src="test_asset/위스키.png" alt="">
+                <img class="drink drink_wine" src="test_asset/와인.png" alt=""
+                    data-hover-frames="test_asset/와인.png, test_asset/와인1.png, test_asset/와인2.png, test_asset/와인3.png"
+                    data-hover-frame-ms="300">
+                <img class="drink drink_wineglass" src="test_asset/와인잔.png" alt="">
+                <img class="drink drink_cocktail" src="test_asset/칵테일.png" alt=""
+                    data-hover-frames="test_asset/칵테일.png, test_asset/칵테일1.png, test_asset/칵테일2.png, test_asset/칵테일3.png"
+                    data-hover-frame-ms="300">
+            </div>
+
+            <p class="question">What type of drink do you prefer?</p>
+            <div class="choices">
+                <button type="button" class="choice" data-set="drink:beer" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_beer">Beer</button>
+                <button type="button" class="choice" data-set="drink:wine" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_wine">Whiskey / Wine</button>
+                <button type="button" class="choice" data-set="drink:cocktail" data-next="q4" data-wipe="ttb"
+                    data-hover-animate=".drink_cocktail">Cocktail</button>
+            </div>
+        </section>
+
+        <!-- ===================== Q4. 안주 ===================== -->
+        <section class="screen screen_question screen_dim" id="q4_yangban" data-step="4">
+            <p class="question">How do you want to fill your table tonight?</p>
+            <div class="choices">
+                <button type="button" class="choice" data-set="food:no" data-next="result">
+                    <img class="food_preview" src="test_asset/Yangban_3.png" alt="" aria-hidden="true">
+                    I want to focus only on drinking
+                </button>
+                <button type="button" class="choice" data-set="food:yes" data-next="result">
+                    <img class="food_preview" src="test_asset/Yangban_4.png" alt="" aria-hidden="true">
+                    I am looking for a combination with drinking
+                </button>
+            </div>
+        </section>
+
+        <section class="screen screen_question screen_dim" id="q4_pyeongmin" data-step="4">
+            <p class="question">How do you want to fill your table tonight?</p>
+            <div class="choices">
+                <button type="button" class="choice" data-set="food:no" data-next="result">
+                    <img class="food_preview" src="test_asset/Pyeongmin_4.png" alt="" aria-hidden="true">
+                    I want to focus only on drinking
+                </button>
+                <button type="button" class="choice" data-set="food:yes" data-next="result">
+                    <img class="food_preview" src="test_asset/Pyeongmin_3.png" alt="" aria-hidden="true">
+                    I am looking for a combination with drinking
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================== 결과 ===================== -->
+        <section class="screen screen_result" id="result_a">
+            <!--
+                결과 카드 공통 구조
+                왼쪽 : 유형 일러스트(a~f, 결과 알파벳 순서) + 내려받기 / 공유 / 다시 하기
+                오른쪽: 유형 이름 + 상세 판(잘 맞는 유형 · 음주 스타일 · 어울리는 술)
+                술 막대는 style="--v:00%" 로 길이를 줌
+            -->
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/a.png" alt="A. Noble Seonbi">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">NOBLE SEONBI</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/c.png" alt="C. Gourmet Seonbi"></li>
+                                <li><img src="test_asset/e.png" alt="E. Feasting Wanderer"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>Never rushes a glass, savors the aroma first.</li>
+                                <li>Sets the table properly before the first pour.</li>
+                                <li>Stays composed no matter how late the night gets.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#SlowSipper</span><span>#TableManner</span><span>#NeverTipsy</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/rice_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Kooksoondang Rice Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:40%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:30%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:75%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/1000_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">1000 Billion Probiotics Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:35%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:70%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen screen_result" id="result_b">
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/b.png" alt="B. Poetic Seonbi">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">POETIC SEONBI</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/a.png" alt="A. Noble Seonbi"></li>
+                                <li><img src="test_asset/d.png" alt="D. Social Wanderer"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>Prefers quiet places over noisy ones.</li>
+                                <li>Carefully picks the perfect food for the drink.</li>
+                                <li>Keeps calm no matter how much they drink.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#MoodHunter</span><span>#PairingMaster</span><span>#ProSoloDrinker</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/draft_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Kooksoondang Draft Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:85%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:40%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <!-- 백세주는 상품 페이지 이미지 폴더에 없어서 공용 asset 의 병 그림을 씀 -->
+                                    <img class="liquor_bottle" src="../asset/img/bekseju_bottle.png" alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Bekseju</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:55%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:20%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:70%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen screen_result" id="result_c">
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/c.png" alt="C. Gourmet Seonbi">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">GOURMET SEONBI</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/a.png" alt="A. Noble Seonbi"></li>
+                                <li><img src="test_asset/b.png" alt="B. Poetic Seonbi"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>Names the flavor after a single sip.</li>
+                                <li>One great bottle beats three cheap ones.</li>
+                                <li>Reads the label before the price tag.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#GoldenPalate</span><span>#LabelReader</span><span>#OneGoodBottle</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/chesnut_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Chestnut Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:55%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:25%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:85%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <!-- 백세주는 상품 페이지 이미지 폴더에 없어서 공용 asset 의 병 그림을 씀 -->
+                                    <img class="liquor_bottle" src="../asset/img/bekseju_bottle.png" alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Bekseju</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:55%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:20%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:70%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen screen_result" id="result_d">
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/d.png" alt="D. Social Wanderer">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">SOCIAL WANDERER</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/b.png" alt="B. Poetic Seonbi"></li>
+                                <li><img src="test_asset/f.png" alt="F. Bottomless Wanderer"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>Knows everyone&rsquo;s name before the second round.</li>
+                                <li>Turns any table into the liveliest one in the tavern.</li>
+                                <li>Fills someone else&rsquo;s glass before their own.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#RoomLighter</span><span>#FirstToToast</span><span>#EveryonesFriend</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle"
+                                        src="../products/products_asset/img/strawberry_makgeolli.png" alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Strawberry Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:85%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:40%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/peach_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Peach Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:80%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:50%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen screen_result" id="result_e">
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/e.png" alt="E. Feasting Wanderer">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">FEASTING WANDERER</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/a.png" alt="A. Noble Seonbi"></li>
+                                <li><img src="test_asset/f.png" alt="F. Bottomless Wanderer"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>Orders the food first, the drinks second.</li>
+                                <li>One more plate always beats one more round.</li>
+                                <li>Never gets drunk &mdash; too busy eating.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#SnackFirst</span><span>#OnePlateMore</span><span>#EatsToWin</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/banana_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Banana Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:90%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:35%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:60%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle"
+                                        src="../products/products_asset/img/whitegrape_makgeolli.png" alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">White Grape Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:75%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:55%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:40%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen screen_result" id="result_f">
+            <div class="result_card">
+                <div class="result_side">
+                    <img class="result_char" src="test_asset/f.png" alt="F. Bottomless Wanderer">
+                    <div class="result_actions">
+                        <!-- 메인으로 나가는 길. 화면 전환은 common/page_transition.js 가 걸어 줌 -->
+                        <a class="btn_main" href="../main/main.html">MAIN</a>
+                        <button type="button" class="btn_share">SHARE SNS</button>
+                    </div>
+                    <button type="button" class="btn_restart" data-next="intro">TRY AGAIN</button>
+                </div>
+
+                <div class="result_main">
+                    <p class="result_label">Your type is :</p>
+                    <h2 class="result_title">BOTTOMLESS WANDERER</h2>
+
+                    <div class="result_panel">
+                        <div class="panel_col">
+                            <h3 class="panel_head">Types with good chemistry</h3>
+                            <ul class="chemistry">
+                                <li><img src="test_asset/d.png" alt="D. Social Wanderer"></li>
+                                <li><img src="test_asset/e.png" alt="E. Feasting Wanderer"></li>
+                            </ul>
+
+                            <h3 class="panel_head">Drinking style of this type</h3>
+                            <ul class="result_desc">
+                                <li>First to arrive, last to leave.</li>
+                                <li>Counts in bottles, not glasses.</li>
+                                <li>Somehow always fine the next morning.</li>
+                            </ul>
+                            <p class="result_tags">
+                                <span>#LastOneStanding</span><span>#BottleCounter</span><span>#NoHangover</span>
+                            </p>
+                        </div>
+
+                        <div class="panel_col">
+                            <h3 class="panel_head">Custom liquor for me</h3>
+                            <ul class="liquor">
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/draft_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">Kooksoondang Draft Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:85%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:40%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                                <li class="liquor_item">
+                                    <img class="liquor_bottle" src="../products/products_asset/img/1000_makgeolli.png"
+                                        alt="">
+                                    <div class="liquor_body">
+                                        <p class="liquor_name">1000 Billion Probiotics Makgeolli</p>
+                                        <dl class="liquor_stat">
+                                            <dt>Sweetness</dt>
+                                            <dd><i style="--v:35%"></i></dd>
+                                            <dt>Fizz</dt>
+                                            <dd><i style="--v:45%"></i></dd>
+                                            <dt>Body</dt>
+                                            <dd><i style="--v:70%"></i></dd>
+                                        </dl>
+                                    </div>
+                                </li>
+                            </ul>
+                            <a class="btn_more" href="../products/products.html">VIEW MORE</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 문제 화면에서만 보이는 진행 표시 / 뒤로가기 -->
+        <button type="button" class="btn_back" id="btn_back" aria-label="이전 화면으로">← BACK</button>
+        <p class="progress" id="progress"><span id="progress_now">1</span> / 4</p>
+        <button type="button" class="btn_skip" id="btn_skip" aria-label="메인 페이지로 이동" hidden>SKIP</button>
+
+        <!-- 화면을 한쪽에서 반대쪽으로 쓸고 지나가는 덮개.
+             다 덮인 순간에 화면을 갈아 끼우고, 같은 방향으로 계속 빠져나가며 새 화면을 드러냄 -->
+        <div class="wipe" id="wipe" aria-hidden="true"></div>
+    </main>
+
+    <script src="test.js"></script>
+</body>
+
+</html>

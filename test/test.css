@@ -1,0 +1,1862 @@
+@charset "UTF-8";
+
+/* 스토리형 테스트.
+   화면 하나가 통째로 덮이는 구조라 각 .screen 에 background-image 만 얹으면 됨.
+   지금은 q1 에만 배경 일러스트가 있고, 나머지는 아직 임시 야경 톤. */
+
+:root {
+    /* 배경 깔리기 전까지 쓸 임시 야경 톤 */
+    --test_night1: #1B2233;
+    --test_night2: #0E121C;
+    --test_ink: #F4EFE9;
+    --test_dim: #B9AFA6;
+    --test_label_bg: #F6F0EC;
+    --test_label_ink: #272625;
+    /* 화면을 둘러싸는 종이 틀 색 */
+    --test_paper: #EFE7DB;
+}
+
+body {
+    background: var(--test_paper);
+    color: var(--test_ink);
+    font-family: var(--font-Pretendard, sans-serif);
+}
+
+/* ===================== 화면 틀 ===================== */
+
+/* 화면들을 같은 자리에 겹쳐 두고 .is_on 붙은 하나만 보여 줌.
+   화면은 창을 꽉 채움. 틀 폭(--frame)은 0 이지만, 화면 크기 계산과
+   BACK / 진행 표시 위치가 모두 이 값을 참고하고 있어 변수는 남겨 둠 */
+.test {
+    --frame: 0px;
+    /* 화면끼리 겹쳐 넘어가는 시간 */
+    --screen-fade: 450ms;
+    /* 위쪽에 한 겹 더 까는 어두운 띠의 높이 */
+    --top-shade: clamp(160px, calc(24vh + 20px), 260px);
+    /* 쓸고 지나가는 전환. 덮는 시간 / 걷는 시간 / 가속 곡선(gsap 의 power3.inOut 과 비슷한 값) */
+    --wipe-cover: 470ms;
+    --wipe-reveal: 470ms;
+    --wipe-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+    background-color: var(--test_paper);
+    /* 종이 결. 아주 옅은 줄을 가로·세로로 겹쳐서 질감을 냄 */
+    background-image:
+        repeating-linear-gradient(0deg, rgba(108, 84, 60, 0.06) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(108, 84, 60, 0.05) 0 1px, transparent 1px 4px);
+}
+
+/* 틀 안쪽에 끼워 넣은 그림처럼 보이게 여백을 두고 모서리를 둥글림 */
+/* 화면을 display 로 껐다 켜면 지나간 화면이 먼저 사라져서
+   그 사이 종이 틀(밝은 색)이 그대로 드러나 번쩍인다.
+   그래서 화면들을 늘 겹쳐 둔 채 visibility 로만 감추고,
+   새 화면이 지나간 화면 "위에" 서서히 덮이게 함.
+   지나간 화면은 새 화면이 다 덮인 뒤에야 자리를 비움 (visibility 를 그만큼 늦게 바꿈) */
+.screen {
+    position: absolute;
+    inset: var(--frame);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    /* 좌우 여백 100px (BACK / 진행 표시도 같은 줄에 맞춰 둠) */
+    padding: 80px 100px;
+    background-size: cover;
+    background-position: center;
+
+    z-index: 0;
+    visibility: hidden;
+    transition: visibility 0s linear var(--screen-fade);
+}
+
+.screen.is_on {
+    z-index: 1;
+    visibility: visible;
+    transition: visibility 0s;
+    animation: screen_in var(--screen-fade) ease both;
+}
+
+@keyframes screen_in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .screen {
+        transition: none;
+    }
+
+    .screen.is_on {
+        animation: none;
+    }
+}
+
+/* ---------- 쓸고 지나가는 화면 전환 ---------- */
+
+/* 한쪽 끝에서 들어와 화면을 덮고, 다 덮인 순간 화면을 갈아 끼운 뒤
+   방향을 되돌리지 않고 그대로 반대쪽으로 빠져나가며 새 화면을 드러냄.
+   덮개가 도는 동안에는 화면끼리의 페이드를 꺼서 두 연출이 겹치지 않게 함 */
+.wipe {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: var(--kooksoondang_orange, #F29556);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* BACK으로 되돌아갈 때만 국순당 그린 덮개를 사용 */
+.wipe.is_back_wipe {
+    background: var(--kooksoondang_green, #D4E400);
+}
+
+.wipe.is_cover,
+.wipe.is_reveal {
+    visibility: visible;
+    /* 덮여 있는 동안 뒤쪽이 눌리지 않게 */
+    pointer-events: auto;
+}
+
+/* ltr = 왼쪽에서 오른쪽으로 쓸어 감 (왼쪽 선택지) */
+.wipe[data-dir="ltr"].is_cover {
+    animation: wipe_in_left var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.wipe[data-dir="ltr"].is_reveal {
+    animation: wipe_out_right var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+/* rtl = 오른쪽에서 왼쪽으로 (오른쪽 선택지) */
+.wipe[data-dir="rtl"].is_cover {
+    animation: wipe_in_right var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.wipe[data-dir="rtl"].is_reveal {
+    animation: wipe_out_left var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+/* ttb = 위에서 아래로 쓸어 내림 (Q2) */
+.wipe[data-dir="ttb"].is_cover {
+    animation: wipe_in_top var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.wipe[data-dir="ttb"].is_reveal {
+    animation: wipe_out_bottom var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+/* btt = below to above: reverse of the Q2 top-to-bottom wipe */
+.wipe[data-dir="btt"].is_cover {
+    animation: wipe_in_bottom var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.wipe[data-dir="btt"].is_reveal {
+    animation: wipe_out_top var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+@keyframes wipe_in_left {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes wipe_out_right {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes wipe_in_right {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes wipe_out_left {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+@keyframes wipe_in_top {
+    from {
+        transform: translateY(-100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes wipe_out_bottom {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes wipe_in_bottom {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes wipe_out_top {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+/* 덮개가 도는 동안에는 화면끼리의 페이드를 끔 (덮개 뒤에서 조용히 갈아 끼워짐) */
+.test.is_wiping .screen {
+    transition: none;
+}
+
+/* 덮개만 움직이면 종이 한 장이 지나가는 것처럼 납작해 보여서,
+   지나갈 화면은 쓸리는 방향으로 조금 밀려 나가고
+   새 화면은 반대쪽에서 제자리로 따라 들어오게 함 (덮개와 층을 갈라 놓는 역할) */
+.test[data-wipe-dir="ltr"].is_wipe_cover .screen.is_on {
+    animation: screen_push_right var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="ltr"].is_wipe_reveal .screen.is_on {
+    animation: screen_pull_from_left var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="rtl"].is_wipe_cover .screen.is_on {
+    animation: screen_push_left var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="rtl"].is_wipe_reveal .screen.is_on {
+    animation: screen_pull_from_right var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+/* 아래로 내려가는 전환. 지나갈 화면은 아래로 밀리고 새 화면은 위에서 내려옴 */
+.test[data-wipe-dir="ttb"].is_wipe_cover .screen.is_on {
+    animation: screen_push_down var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="ttb"].is_wipe_reveal .screen.is_on {
+    animation: screen_pull_from_top var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="btt"].is_wipe_cover .screen.is_on {
+    animation: screen_push_up var(--wipe-cover) var(--wipe-ease) both;
+}
+
+.test[data-wipe-dir="btt"].is_wipe_reveal .screen.is_on {
+    animation: screen_pull_from_bottom var(--wipe-reveal) var(--wipe-ease) both;
+}
+
+@keyframes screen_push_right {
+    from {
+        transform: none;
+    }
+
+    to {
+        transform: translateX(12%);
+    }
+}
+
+@keyframes screen_pull_from_left {
+    from {
+        transform: translateX(-12%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@keyframes screen_push_left {
+    from {
+        transform: none;
+    }
+
+    to {
+        transform: translateX(-12%);
+    }
+}
+
+@keyframes screen_pull_from_right {
+    from {
+        transform: translateX(12%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@keyframes screen_push_down {
+    from {
+        transform: none;
+    }
+
+    to {
+        transform: translateY(12%);
+    }
+}
+
+@keyframes screen_pull_from_top {
+    from {
+        transform: translateY(-12%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+@keyframes screen_push_up {
+    from {
+        transform: none;
+    }
+
+    to {
+        transform: translateY(-12%);
+    }
+}
+
+@keyframes screen_pull_from_bottom {
+    from {
+        transform: translateY(12%);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+/* 덮개가 걷힌 뒤 .is_wipe_reveal 이 빠지면서 규칙이 .screen.is_on 으로 되돌아가면
+   screen_in(투명 -> 불투명)이 처음부터 다시 돌아 버린다.
+   그때 지나간 화면은 이미 감춰진 뒤라 뒤쪽 종이 바탕(--test_paper)이 그대로 비쳐
+   화면이 한 번 밝게 번쩍인다.
+   쓸기로 들어온 화면은 이미 덮개 뒤에서 자리를 잡았으므로 다시 페이드인시키지 않는다 */
+.screen.is_on.is_wiped_in {
+    animation: none;
+}
+
+/* ===================== 인트로 ===================== */
+
+/* 인트로 등장 순서를 한곳에서 잡음: 제목 채우기 -> 잔 드로잉.
+   값은 main.css 의 .hero_left 와 같음 (설명 문구는 연출 없이 처음부터 보임).
+   할머니(.intro_walker)도 같은 시각에 걸어 나와야 해서
+   .intro_text 가 아니라 화면 전체에 올려 둠 */
+.screen_intro {
+    --intro-pour-delay: 120ms;
+    --intro-pour-duration: 900ms;
+    /* 잔은 제목이 다 차오른 뒤 한 박자 쉬고 그려짐 */
+    --intro-cup-start: calc(var(--intro-pour-delay) + var(--intro-pour-duration) + 100ms);
+    --intro-cup-duration: 560ms;
+
+    /* 할머니 크기·서는 자리·걷는 시간.
+       말풍선이 같은 값으로 자리를 잡아야 해서 화면에 올려 둠 */
+    --walker-size: clamp(260px, 31.2vw, 520px);
+    --walker-walk-duration: 3.6s;
+    --walker-travel: 200px;
+
+    /* 왼쪽 글과 오른쪽 할머니가 같이 쓰는 좌우 여백 */
+    --intro-gutter: 180px;
+
+    /* 투명 여백을 보정해 보이는 캐릭터의 오른쪽 끝을 여백선에 맞춤 */
+    --walker-shift: calc(50vw - var(--intro-gutter) - var(--walker-size) * 0.255);
+    /* 현재 보이는 오른쪽 자리에서 출발해 왼쪽으로 200px 이동 */
+    --walker-start: calc(-50% + var(--walker-shift));
+    --walker-end: calc(var(--walker-start) - var(--walker-travel));
+
+    justify-content: center;
+    align-items: flex-start;
+    background: var(--makgeolli_light4, #FAF8F7);
+    color: var(--bekseju_darker_cold, #232323);
+    padding:
+        clamp(7.5rem, 10vw, 9rem)
+        0
+        clamp(4rem, 6vw, 5rem)
+        var(--intro-gutter);
+}
+
+.intro_text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(100%, 27.125rem);
+    flex-shrink: 0;
+}
+
+.intro_body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.875rem;
+}
+
+/* 현재 보이는 화면 오른쪽 자리에서 출발해 왼쪽으로 200px 이동하는 할머니.
+   left:50% 와 transform 으로만 위치를 바꿔, 화면 크기가 달라도 이동 거리는 일정함.
+   한 번만 재생하고(both) 도착 자리에 그대로 섬. 걸음 그림도 test.js 가 이때 같이 멈춤 */
+.intro_walker {
+    /* 그림 아래쪽 빈 여백만큼 내려서, 상자 밑이 아니라 발끝이 버튼 줄에 닿게 함 */
+    --walker-foot: 12%;
+
+    position: absolute;
+    left: 50%;
+    /* 버튼 줄 높이. 인트로 글 묶음이 세로 가운데라 창 크기마다 달라져서 test.js 가 재서 넣어 줌 */
+    bottom: var(--walker-bottom, 0px);
+    z-index: 1;
+    /* 기존 clamp(200px, 24vw, 400px) 에서 30% 키움 */
+    width: var(--walker-size);
+    height: auto;
+    pointer-events: none;
+    /* 왼쪽 제목이 차오르기 시작하는 시각에 맞춰 같이 걸어 나옴 */
+    animation: intro_walk var(--walker-walk-duration) linear var(--intro-pour-delay, 0ms) both;
+}
+
+/* 시작점은 현재 오른쪽 자리, 도착점은 그 위치에서 200px 왼쪽 */
+@keyframes intro_walk {
+    from {
+        transform: translateX(var(--walker-start)) translateY(var(--walker-foot));
+    }
+
+    to {
+        transform: translateX(var(--walker-end)) translateY(var(--walker-foot));
+    }
+}
+
+/* 모션을 끈 사용자에겐 걸어오는 연출 없이 처음부터 서는 자리에 서 있게 함 */
+@media (prefers-reduced-motion: reduce) {
+    .intro_walker {
+        animation: none;
+        transform: translateX(var(--walker-end)) translateY(var(--walker-foot));
+    }
+}
+
+/* ---------- 할머니 머리 왼쪽 말풍선 ---------- */
+
+/* 할머니 그림은 4000x4000 정사각형이고 그 안에서
+   머리가 가로 29~57% / 세로 8.5~31% 자리를 차지한다 (그림 알파값을 재서 구함).
+   그래서 할머니의 도착 지점(--walker-end)에 맞춘 뒤
+   할머니 폭(--walker-size)의 비율만큼 왼쪽·위로 밀어 머리 옆에 붙인다.
+   창 크기가 바뀌어도 할머니와 같은 비율로 따라감 */
+.intro_bubble {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--walker-bottom, 0px) + var(--walker-size) * 0.652);
+    z-index: 2;
+    width: calc(var(--walker-size) * 0.62);
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    transform:
+        translateX(calc(var(--walker-end) - var(--walker-size) * 0.55));
+}
+
+/* 대기 상태에서는 획이 지워진 채로 있다가 js 가 재생 클래스를 붙이면 그려짐 */
+.intro_bubble path {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.intro_bubble_text {
+    fill: var(--bekseju_darker_warm, #272625);
+    font-family: var(--font-ROH_HOE-CHAN, serif);
+    font-size: 14.3px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    opacity: 0;
+}
+
+/* 할머니가 다 걸어와 멈춘 뒤에 그려지기 시작함
+   (제목 시작 시각 + 걷는 시간). 획 그리는 방식은 잔 그림과 같음 */
+.intro_bubble.is_draw_running path {
+    animation: intro_cup_draw 2.3s cubic-bezier(0.22, 1, 0.36, 1)
+        calc(var(--intro-pour-delay) + var(--walker-walk-duration)) forwards;
+}
+
+.intro_bubble.is_draw_running .intro_bubble_text {
+    animation: intro_bubble_text_in 280ms ease-out
+        calc(var(--intro-pour-delay) + var(--walker-walk-duration) + 1900ms) forwards;
+}
+
+@keyframes intro_bubble_text_in {
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro_bubble path,
+    .intro_bubble_text {
+        animation: none;
+        opacity: 1;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* 잔 svg 를 제목 위에 얹는 기준 상자. 폭을 글자에 맞춰 두면
+   잔의 % 좌표가 화면 폭이 바뀌어도 제목과 같은 비율로 따라감 */
+.intro_title_wrap {
+    position: relative;
+}
+
+.intro_title {
+    width: max-content;
+    font: var(--PC-Banner_96R);
+    letter-spacing: var(--PC-Banner_96R-letter-spacing);
+    color: var(--bekseju_darker_cold, #232323);
+    text-transform: uppercase;
+}
+
+.intro_title .line {
+    display: block;
+    font-size: clamp(2.75rem, 5.2vw, 6rem);
+}
+
+.intro_title .line_regular {
+    white-space: nowrap;
+    font-weight: 400;
+}
+
+.intro_title .line_hand {
+    font-family: var(--font-ROH_HOE-CHAN, serif);
+    font-weight: 400;
+}
+
+.intro_title .line_bold {
+    font-weight: 700;
+}
+
+/* 제목 채우기: 잔에 술이 차오르듯 아래에서 위로 색이 채워짐.
+   세 줄을 한 덩어리로 보이게 하려고 제목 전체에 배경 하나를 깔고 글자 모양으로 오려 냄.
+   경계는 일자 대신 물결 곡선이고 주황 선이 액체 표면 역할을 함.
+   (data URI 안에서는 CSS 변수를 못 쓰므로 색은 --bekseju_darker_warm / --kooksoondang_orange 값을 직접 적음) */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .intro_title.is_pour_ready {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q12.5 95.5 25 100T50 100T75 100T100 100V200H0Z' fill='%23232323'/%3E%3Cpath d='M0 100Q12.5 95.5 25 100T50 100T75 100T100 100' fill='none' stroke='%23F29556' stroke-width='1.2'/%3E%3C/svg%3E");
+        background-repeat: repeat-x;
+        background-size: 50% 200%;
+        background-position: 0% 0%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .intro_title.is_pour_running {
+        animation: intro_title_pour var(--intro-pour-duration) cubic-bezier(0.4, 0, 0.2, 1) var(--intro-pour-delay) forwards;
+    }
+}
+
+@keyframes intro_title_pour {
+    from {
+        background-position: 0% 0%;
+    }
+
+    to {
+        background-position: 100% 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .intro_title.is_pour_ready,
+    .intro_title.is_pour_running {
+        animation: none;
+        background-image: none;
+        color: var(--bekseju_darker_cold, #232323);
+        -webkit-text-fill-color: currentColor;
+    }
+}
+
+.intro_cup {
+    position: absolute;
+    display: block;
+    width: clamp(3.75rem, 6vw, 5.5rem);
+    height: auto;
+    left: calc(28% - 20px);
+    top: calc(42% + 4px);
+}
+
+/* 대기 상태에서는 획이 지워진 채로 있다가 js 가 재생 클래스를 붙이면 그려짐 */
+.intro_cup path {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.intro_cup.is_draw_running path {
+    animation: intro_cup_draw var(--intro-cup-duration) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 획 사이 간격(0 / 350 / 460 / 560ms) */
+.intro_cup.is_draw_running path:nth-child(1) {
+    animation-delay: var(--intro-cup-start);
+}
+
+.intro_cup.is_draw_running path:nth-child(2) {
+    animation-delay: calc(var(--intro-cup-start) + 350ms);
+}
+
+.intro_cup.is_draw_running path:nth-child(3) {
+    animation-delay: calc(var(--intro-cup-start) + 460ms);
+}
+
+.intro_cup.is_draw_running path:nth-child(4) {
+    animation-delay: calc(var(--intro-cup-start) + 560ms);
+}
+
+@keyframes intro_cup_draw {
+    0% {
+        opacity: 0;
+        stroke-dashoffset: 1;
+    }
+
+    1% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro_cup path {
+        animation: none;
+        opacity: 1;
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+.intro_desc {
+    margin: 0;
+    font-size: clamp(1rem, 1.1vw, 1.25rem);
+    line-height: 1.7;
+    color: var(--bekseju_darker_cold, #232323);
+}
+
+/* 시작 버튼과 메인으로 나가는 링크를 한 줄에 둠 */
+.intro_actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+}
+
+/* 두 버튼은 테두리/배경만 다르고 크기·모서리·글씨는 같음 */
+.btn_start,
+.btn_home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 28px;
+    border: 0;
+    /* 위 모서리는 4px, 아래 모서리는 28px */
+    border-radius: 0.25rem 0.25rem 1.75rem 1.75rem;
+    font-family: var(--font-Pretendard);
+    font-weight: 700;
+    font-size: clamp(0.875rem, 0.95vw, 1rem);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.btn_start {
+    background: var(--kooksoondang_orange, #F29556);
+    color: var(--makgeolli_White, #FFF);
+}
+
+/* 메인으로 가는 쪽은 시작 버튼보다 한 걸음 물러난 선 버튼 */
+.btn_home {
+    border-color: transparent;
+    background: var(--makgeolli_light1, #EADFD8);
+    color: var(--bekseju_dark2, #5D504A);
+    text-decoration: none;
+}
+
+.btn_start:hover,
+.btn_home:hover,
+.btn_home:focus-visible {
+    transform: translateY(-0.15rem);
+}
+
+.btn_home:hover,
+.btn_home:focus-visible {
+    background: var(--makgeolli_light1, #EADFD8);
+    color: var(--bekseju_dark2, #5D504A);
+}
+
+/* ===================== 문제 화면 ===================== */
+
+/* 배경 일러스트가 아직 없는 화면이 쓰는 기본 야경 톤.
+   글은 화면 위쪽에 붙임. 가운데 두면 배경 그림 속 인물 얼굴을 가려서,
+   문제 화면과 전환 컷 모두 같은 높이에서 시작하도록 통일함 */
+.screen_question {
+    background: radial-gradient(120% 90% at 50% 20%, var(--test_night1) 0%, var(--test_night2) 100%);
+    /* 질문이 흐름에서 빠져 위에 붙으므로 남은 자리(선택지)는 가운데에 둠 */
+    justify-content: center;
+    /* 질문 글이 어두운 띠를 다 차지하므로, 나머지 요소는 띠 아래에서 시작 */
+    padding-top: calc(var(--top-shade) + clamp(1rem, 3vh, 2.25rem));
+}
+
+/* 질문은 화면 위 어두운 띠(--top-shade) 안에 가로·세로 가운데로 놓임.
+   띠와 같은 자리·같은 높이를 잡아 두면 글이 한 줄이든 세 줄이든 띠 한가운데에 걸림.
+   선택자에 부모를 붙인 건 뒤에 나오는 .screen_dim>* 규칙에 position 을 뺏기지 않게 하기 위함 */
+.screen_question>.question {
+    position: absolute;
+    left: clamp(10px, 2vw, 30px);
+    right: clamp(10px, 2vw, 30px);
+    top: 0;
+    height: var(--top-shade);
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: none;
+    padding: 0;
+    color: var(--test_ink);
+    font: var(--PC-Heading1_28R);
+    font-family: var(--font-Albert_Sans);
+    letter-spacing: var(--PC-Heading1_28R-letter-spacing);
+    text-align: center;
+}
+
+/* 선택지는 배경 위에 얹힌 주황 라벨 모양. 배경은 비쳐서 뒤 그림이 살짝 보임 */
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+/* 그림 없이 질문 글과 버튼만 있는 화면(Q2 / Q4)은 버튼이 화면 한가운데 붙어 보여서
+   버튼 묶음만 150px 내려 준다.
+   .screen_pick 은 인물 그림(.picks), .stage 를 가진 화면은 술 그림(Q3)이 있어 제외.
+   margin 대신 transform 을 쓰는 건, 이 화면이 세로 가운데 정렬이라
+   margin 을 주면 묶음 전체가 다시 가운데로 맞춰지면서 질문 글까지 같이 올라가기 때문.
+   transform 은 자리 계산에 끼어들지 않아 질문은 그대로 두고 버튼만 정확히 150px 내려감 */
+.screen_question:not(.screen_pick):not(:has(.stage)) .choices {
+    transform: translateY(150px);
+}
+
+.choice {
+    padding: 14px 26px;
+    border: 0;
+    border-radius: 4px 4px 32px 32px;
+    background: var(--bekseju_dark1, #4C3B33);
+    color: var(--makgeolli_White, #FFF);
+    font: var(--PC-Body_Normal_16SB);
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+/* 키보드로 선택지를 탐색할 때도 같은 피드백을 줌 */
+.choice:focus-visible,
+.pick:focus-visible .choice {
+    background: var(--kooksoondang_orange, #F29556);
+    transform: translateY(-3px);
+}
+
+/* 마우스를 쓸 수 있는 화면에서만 hover 상태를 적용해 터치 기기에 남지 않게 둠 */
+@media (hover: hover) {
+    .choice:hover,
+    .pick:hover .choice {
+        background: var(--kooksoondang_orange, #F29556);
+        transform: translateY(-3px);
+    }
+}
+
+/* ---------- 그림이 딸린 선택지 ---------- */
+
+/* 인물 그림을 좌우로 벌려 세우고 답 상자를 그 아래에 붙임.
+   그림은 바닥(대사 종이 바로 위)에 붙어야 땅에 선 것처럼 보임 */
+.screen_pick {
+    justify-content: flex-end;
+}
+
+.picks {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+/* 그림까지가 클릭 영역. 버튼 자체는 껍데기만 남기고 안쪽 .choice 가 답 상자 노릇을 함 */
+.pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+/* 그림만 감싸는 상자. 답 상자가 아래에 붙어도 바닥 그림자가 그림 발밑에 남게 하는 기준점 */
+.pick_figure {
+    position: relative;
+    display: block;
+}
+
+/* 발밑에 깔리는 바닥 그림자. 인물 모양을 따라가는 대신 땅에 눌린 동그란 자국으로 둠.
+   가장자리가 자연스럽게 흐려지도록 radial-gradient 로 그림 */
+.pick_figure::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    translate: -50% 0;
+    z-index: 0;
+    width: 88%;
+    height: 42px;
+    border-radius: 50%;
+    /* 가운데는 진하게 두고 바깥으로 갈수록 빠르게 옅어지게 단계를 하나 더 둠 */
+    background: radial-gradient(closest-side,
+            rgba(0, 0, 0, 0.5) 0%,
+            rgba(0, 0, 0, 0.28) 45%,
+            rgba(0, 0, 0, 0) 100%);
+    /* 가장자리를 한 번 더 뭉개 땅에 스며든 것처럼 보이게 함 */
+    filter: blur(10px);
+    pointer-events: none;
+}
+
+/* 인물은 바닥 그림자 위에 서야 발이 가려지지 않음.
+   display:block 이라야 감싼 상자에 인라인 여백이 생기지 않아 그림 바닥과 상자 바닥이 맞음 */
+.pick_img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: clamp(15.2rem, 44vw, 35.5rem);
+    height: auto;
+}
+
+/* 두 무리를 바깥쪽으로 벌려 가운데를 비워 둠.
+   transform 대신 translate 를 쓴 건 hover 때 .choice 가 쓰는 transform 과 안 겹치게 하기 위함 */
+.picks>.pick:first-child {
+    translate: -200px 0;
+}
+
+.picks>.pick:last-child {
+    translate: 200px 0;
+}
+
+/* ---------- 배경 일러스트가 깔린 화면 ---------- */
+
+/* 그림 까는 법.
+   .screen_question / .screen_cut 이 background 단축 속성으로 야경 그라데이션을 깔면서
+   .screen 에 있던 크기·위치 지정까지 같이 지워 버리므로 여기서 다시 잡아 줌.
+   (안 그러면 그림이 원본 크기 그대로 왼쪽 위에 붙고 남는 자리에 반복됨)
+   .screen 을 앞에 붙인 건 그 단축 속성들보다 뒤로 밀리지 않게 하기 위함 */
+.screen.screen_dim {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #241A15;
+}
+
+/* 그림은 화면마다 다르므로 id 로 하나씩 지정.
+   그림을 깐 화면에는 .screen_dim 을 같이 붙여 어두운 막을 씌움 */
+#q1 {
+    background-image: url("test_asset/background1.png");
+}
+
+/* 주막 실내. 양반 질문 화면에서 같은 배경을 씀. */
+#q2_yangban,
+#q3_yangban,
+#q4_yangban {
+    background-size: cover;
+    background-image: url("test_asset/Yangban_background.png");
+}
+
+#q3_yangban {
+    background-position: calc(50% - 40px) center;
+}
+
+/* 배경을 아주 조금 더 크게 잡아 이동 후에도 가장자리가 비지 않게 함 */
+@media (min-aspect-ratio: 16 / 9) {
+    #q3_yangban {
+        background-position: -40px center;
+        background-size: calc(100% + 40px) auto;
+    }
+}
+
+@media (max-aspect-ratio: 16 / 9) {
+    #q3_yangban {
+        background-size: auto calc(100% + 48px);
+    }
+}
+
+/* 2번 문제만 예외로 세로 가운데 정렬.
+   문구가 길어 위로 붙이면 화면이 위쪽으로 쏠려 보임 */
+#q2_yangban,
+#q2_pyeongmin {
+    justify-content: center;
+}
+
+#q2_yangban>.question,
+#q2_pyeongmin>.question {
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Q2 동행 선택 박스만 기본 위치보다 60px 아래로 배치 */
+#q2_yangban .choices,
+#q2_pyeongmin .choices {
+    translate: 0 140px;
+}
+
+/* 평민 갈래는 주막 마당. 평민 질문 화면에서 같은 배경을 씀. */
+#q2_pyeongmin,
+#q3_pyeongmin,
+#q4_pyeongmin {
+    background-size: cover;
+    background-image: url("test_asset/Pyeongmin_back.png");
+}
+
+/* 배경 그림 위에 어두운 막을 한 겹 깖.
+   그림과 인물이 같은 연한 색이라 겹쳐 보이던 걸, 그림만 뒤로 물러나게 해서 갈라 놓음.
+   - 아래 겹 : 화면 전체에 --bekseju_darker_cold(#232323) 를 80% 로 균일하게
+   - 위 겹   : 질문 글이 놓이는 위쪽에만 #000000 을 30% 로 한 번 더
+   막 하나에 두 겹을 얹어야 해서 opacity 대신 색에 알파를 직접 넣음
+   (opacity 는 요소 전체에 걸려 겹마다 다른 진하기를 줄 수 없음) */
+.screen_dim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(to bottom,
+            rgba(0, 0, 0, 0.3) 0 var(--top-shade),
+            transparent var(--top-shade)),
+        rgba(35, 35, 35, 0.8);
+}
+
+/* 질문이 없는 전환 컷에는 질문 글이 없으므로
+   위쪽에 한 겹 더 얹던 검은 띠를 빼고 전체 어두운 막만 남긴다 */
+.screen_cut.screen_dim::before {
+    background: rgba(35, 35, 35, 0.8);
+}
+
+/* 어두운 막 위로 내용이 올라오게 */
+.screen_dim>* {
+    position: relative;
+    z-index: 1;
+}
+
+/* Q2 양반 경로에서 동행 선택을 미리 보여 주는 인물 그림.
+   배경과 같은 16:9 캔버스라 cover로 겹치면 원래 전환 컷과 같은 자리에 놓임. */
+#q2_yangban>.mate_preview,
+#q2_pyeongmin>.mate_preview {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    /* 기존 표시 크기(80%)에서 20% 키운 96% */
+    transform: translateY(-30px) scale(0.96);
+    transform-origin: center bottom;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#q2_pyeongmin>.mate_preview {
+    transform: scale(0.96);
+}
+
+#q2_yangban>.question,
+#q2_yangban>.choices,
+#q2_pyeongmin>.question,
+#q2_pyeongmin>.choices {
+    z-index: 2;
+}
+
+#q2_yangban:has(.choice[data-set="mate:alone"]:focus-visible) .mate_preview_alone,
+#q2_yangban:has(.choice[data-set="mate:together"]:focus-visible) .mate_preview_together,
+#q2_pyeongmin:has(.choice[data-set="mate:alone"]:focus-visible) .mate_preview_alone,
+#q2_pyeongmin:has(.choice[data-set="mate:together"]:focus-visible) .mate_preview_together {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    #q2_yangban:has(.choice[data-set="mate:alone"]:hover) .mate_preview_alone,
+    #q2_yangban:has(.choice[data-set="mate:together"]:hover) .mate_preview_together,
+    #q2_pyeongmin:has(.choice[data-set="mate:alone"]:hover) .mate_preview_alone,
+    #q2_pyeongmin:has(.choice[data-set="mate:together"]:hover) .mate_preview_together {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #q2_yangban>.mate_preview,
+    #q2_pyeongmin>.mate_preview {
+        transition: none;
+    }
+}
+
+/* ---------- Q4 안주 선택 hover 캐릭터 ---------- */
+
+/* 캐릭터를 버튼 안에 두면, 그림 위로 포인터가 지나가도 hover 상태가 끊기지 않는다. */
+#q4_yangban .choice,
+#q4_pyeongmin .choice {
+    position: relative;
+}
+
+#q4_yangban .food_preview,
+#q4_pyeongmin .food_preview {
+    position: absolute;
+    /* PNG 하단 투명 여백까지 보정해 받침이 버튼 상단에 맞닿게 함 */
+    bottom: calc(100% - 16px);
+    left: 50%;
+    z-index: 1;
+    width: clamp(220px, 22vw, 420px);
+    height: auto;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+    transform-origin: center bottom;
+    transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#q4_yangban .choice:focus-visible .food_preview,
+#q4_pyeongmin .choice:focus-visible .food_preview {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+@media (hover: hover) {
+    #q4_yangban .choice:hover .food_preview,
+    #q4_pyeongmin .choice:hover .food_preview {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+/* Yangban_4 미리보기는 버튼 위 공간에 맞게 원본 표시 크기의 66%로 조정 */
+#q4_yangban .choice[data-set="food:yes"] .food_preview {
+    transform: translate(-50%, 16px) scale(0.6336);
+}
+
+#q4_yangban .choice[data-set="food:yes"]:focus-visible .food_preview {
+    transform: translate(-50%, 0) scale(0.66);
+}
+
+@media (hover: hover) {
+    #q4_yangban .choice[data-set="food:yes"]:hover .food_preview {
+        transform: translate(-50%, 0) scale(0.66);
+    }
+}
+
+/* Pyeongmin_3 미리보기는 원본 표시 크기의 70%로 조정 */
+#q4_pyeongmin .choice[data-set="food:yes"] .food_preview {
+    transform: translate(-50%, 16px) scale(0.672);
+}
+
+#q4_pyeongmin .choice[data-set="food:yes"]:focus-visible .food_preview {
+    transform: translate(-50%, 0) scale(0.7);
+}
+
+@media (hover: hover) {
+    #q4_pyeongmin .choice[data-set="food:yes"]:hover .food_preview {
+        transform: translate(-50%, 0) scale(0.7);
+    }
+}
+
+@media (max-width: 767px) {
+    #q4_yangban .food_preview,
+    #q4_pyeongmin .food_preview {
+        width: min(78vw, 360px);
+    }
+
+    /* 세로로 쌓이는 Whiskey / Wine 버튼의 가운데에 와인잔을 맞춤 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #q4_yangban .food_preview,
+    #q4_pyeongmin .food_preview {
+        transition: none;
+    }
+}
+
+/* ---------- 배경 그림 위에 물건 올리기 ---------- */
+
+/* 배경 그림(1920x1080)이 cover 로 채워지는 자리와 똑같은 크기·위치의 빈 상자.
+   이 안에서 %로 좌표를 잡으면 그림 속 좌표(탁자 위 등)와 그대로 맞아떨어진다.
+   .screen 이 틀만큼 안쪽에 있으므로 화면 크기에서 틀 폭을 빼서 계산함.
+   .screen_dim>* 규칙에 position 을 뺏기지 않게 그 뒤에 둠 */
+.stage {
+    --sw: calc(100vw - 2 * var(--frame));
+    --sh: calc(100dvh - 2 * var(--frame));
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: max(var(--sw), var(--sh) * 16 / 9);
+    height: max(var(--sh), var(--sw) * 9 / 16);
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+/* 탁자 위에 세우는 술.
+   --x 는 그림 기준 가로 위치(가운데), --y 는 바닥이 닿을 높이(아래에서부터),
+   --w 는 그림 폭 기준 크기. 화면마다 탁자 자리가 달라서 아래에서 따로 잡아 줌 */
+.drink {
+    position: absolute;
+    left: var(--x);
+    bottom: var(--y);
+    width: var(--w);
+    height: auto;
+    translate: -50% 0;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* 선택지와 같은 프레임 애니메이션을 술 그림 위에서도 바로 확인할 수 있게 함 */
+.drink[data-hover-frames] {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* 주막 실내(양반) — 낮은 상 위 */
+#q3_yangban .drink {
+    --y: 21%;
+}
+
+#q3_yangban .drink_beer {
+    --x: 42%;
+    --w: 6.5%;
+}
+
+#q3_yangban .drink_whiskey {
+    --x: 40%;
+    --w: 5.5%;
+}
+
+#q3_yangban .drink_wine {
+    --x: 51%;
+    --w: 6.5%;
+    margin-left: -20px;
+}
+
+#q3_yangban .drink_wineglass {
+    --x: 58.5%;
+    --w: 3.6%;
+}
+
+#q3_yangban .drink_cocktail {
+    --x: 59%;
+    --w: 5.184%;
+    margin-left: -30px;
+}
+
+/* 주막 마당(평민) — 평상 위. 상판이 더 넓고 낮아서 자리와 크기를 따로 잡음 */
+#q3_pyeongmin .drink {
+    --y: 25%;
+}
+
+#q3_pyeongmin .drink_beer {
+    --x: 41%;
+    --w: 7%;
+}
+
+#q3_pyeongmin .drink_whiskey {
+    --x: 49%;
+    --w: 6%;
+}
+
+#q3_pyeongmin .drink_wine {
+    --x: 50.5%;
+    --w: 7%;
+    margin-left: -20px;
+}
+
+#q3_pyeongmin .drink_wineglass {
+    --x: 62%;
+    --w: 3.9%;
+}
+
+#q3_pyeongmin .drink_cocktail {
+    --x: 59%;
+    --w: 5.616%;
+    margin-left: -30px;
+}
+
+@media (max-width: 767px) {
+    /* 세로로 쌓이는 버튼 아래에서는 두 잔을 화면 중앙에 배치 */
+    #q3_yangban .stage,
+    #q3_pyeongmin .stage {
+        margin-left: 0;
+    }
+
+    #q3_yangban .drink_wine,
+    #q3_pyeongmin .drink_wine {
+        --x: 50%;
+        margin-left: 0;
+    }
+
+    #q3_yangban .drink_cocktail,
+    #q3_pyeongmin .drink_cocktail {
+        --x: 50%;
+        --w: 11.52%;
+        margin-left: 0;
+    }
+}
+
+/* ===================== 전환 컷 ===================== */
+
+/* 문제 사이에 끼는 연출 화면. 아무 데나 누르면 다음으로 넘어감 */
+.screen_cut {
+    background: radial-gradient(120% 90% at 50% 40%, var(--test_night1) 0%, var(--test_night2) 100%);
+    justify-content: flex-start;
+    cursor: pointer;
+}
+
+/* ---------- 흰 배경에 인물만 세우는 컷 ---------- */
+
+/* .screen 을 앞에 붙인 건 .screen_cut 의 background 단축 속성보다 뒤로 밀리지 않기 위함 */
+.screen.screen_white {
+    background: var(--makgeolli_White, #FFF);
+}
+
+.cut_solo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: clamp(14rem, 34vw, 30rem);
+    height: auto;
+}
+
+/* 흰 배경에서는 BACK 버튼이 묻히지 않도록 어두운 색으로 뒤집음 */
+/* 결과 화면도 흰 배경이라 같이 묶어 둠 */
+.test:has(.screen_white.is_on) .btn_back,
+.test:has(.screen_result.is_on) .btn_back {
+    color: var(--bekseju_dark2, #5D504A);
+    border-color: rgba(39, 38, 37, 0.25);
+}
+
+.test:has(.screen_white.is_on) .btn_back:hover,
+.test:has(.screen_result.is_on) .btn_back:hover {
+    color: var(--bekseju_darker_warm, #272625);
+}
+
+/* 컷 문구는 어느 컷인지 적어 둔 자리표시용이라 화면에는 안 띄움.
+   그 자리에는 아래 "클릭해서 계속" 안내가 대신 들어간다.
+   (마크업은 남겨 둬야 파일에서 컷을 구분하기 쉬움) */
+.cut_caption {
+    display: none;
+}
+
+/* ===================== 결과 ===================== */
+
+/* 결과 화면만 배경 그림 없이 흰 단색.
+   그래서 판 밖에 있는 글자(유형 이름·다시 하기)는 어두운 색으로 뒤집어 둠 */
+.screen_result {
+    background: var(--makgeolli_White, #FFF);
+}
+
+/* 결과 6개가 모두 같은 틀을 씀.
+   왼쪽에 유형 일러스트, 오른쪽에 유형 이름과 상세 판.
+   카드 자체는 자리만 잡고 색은 안쪽 상세 판이 냄 */
+.result_card {
+    display: flex;
+    /* 왼쪽 칸(인물·버튼)의 바닥을 오른쪽 상세 판 바닥에 맞춤 */
+    align-items: flex-end;
+    gap: clamp(24px, 4vw, 72px);
+    width: min(1400px, 100%);
+    text-align: left;
+}
+
+/* ---------- 왼쪽 : 일러스트와 버튼 ---------- */
+
+.result_side {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: min(39%, 448px);
+}
+
+/* 결과 인물은 흰 배경 위에 그대로 올려 둠 (그림자 없음) */
+.result_char {
+    width: 100%;
+    height: auto;
+}
+
+.result_actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* 왼쪽은 메인으로 나가는 링크라 a, 오른쪽은 버튼이지만 생김새는 같은 알약 */
+.btn_main,
+.btn_share {
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--test_ink);
+    font: var(--PC-Body_Small_14SB);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+/* 왼쪽은 밝은 알약에 어두운 글씨, 오른쪽은 상세 판과 같은 갈색 알약에 밝은 글씨 */
+.btn_main {
+    background: var(--kooksoondang_orange, #F29556);
+    color: var(--makgeolli_White, #FFF);
+}
+
+.btn_share {
+    background: var(--bekseju_dark1, #4C3B33);
+}
+
+.btn_main:hover,
+.btn_share:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.btn_share:focus-visible {
+    outline: 2px solid var(--kooksoondang_orange, #F29556);
+    outline-offset: 3px;
+}
+
+/* 다시 하기는 디자인에 없는 버튼이라 두 버튼 아래에 글자만 작게 둠 */
+.btn_restart {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bekseju_dark2, #5D504A);
+    font: var(--PC-Body_Small_14M);
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.btn_restart:hover {
+    color: var(--bekseju_darker_warm, #272625);
+}
+
+/* ---------- 오른쪽 : 유형 이름과 상세 판 ---------- */
+
+.result_main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.result_label {
+    font: var(--PC-Body_Large_20SB);
+    letter-spacing: var(--PC-Body_Large_20SB-letter-spacing);
+    color: var(--bekseju_dark2, #5D504A);
+}
+
+.result_title {
+    margin-top: 2px;
+    color: var(--bekseju_darker_warm, #272625);
+    font: var(--PC-Display3_48B);
+    font-size: clamp(40px, 3.6vw, 56px);
+    letter-spacing: -1px;
+}
+
+/* 상세 판. 왼쪽 칸(잘 맞는 유형·음주 스타일·해시태그) / 오른쪽 칸(어울리는 술).
+   갈색을 80% 로 비쳐 흰 배경이 살짝 올라오게 두고 테두리는 두지 않음 */
+.result_panel {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(24px, 3vw, 48px);
+    margin-top: 28px;
+    padding: clamp(24px, 2.6vw, 40px);
+    border-radius: 24px;
+    background: rgba(76, 59, 51, 0.8);
+}
+
+/* 두 칸의 맨 아래 줄(해시태그 · VIEW MORE)이 같은 높이에 놓이도록 세로로 폄 */
+.panel_col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.panel_head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: var(--PC-Body_Large_20SB);
+    letter-spacing: var(--PC-Body_Large_20SB-letter-spacing);
+    color: var(--test_ink);
+}
+
+/* 제목 앞의 리본 표. 글꼴에 없는 모양이라 svg 를 그대로 넣어 씀 */
+.panel_head::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 18px;
+    height: 20px;
+    background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M3.6 0h10.8A3.6 3.6 0 0 1 18 3.6V20l-9-5.6L0 20V3.6A3.6 3.6 0 0 1 3.6 0z' fill='%23D8D0CA'/%3E%3C/svg%3E");
+}
+
+/* 한 칸에 제목이 둘 있는 경우(잘 맞는 유형 / 음주 스타일) 둘째부터 위를 띄움 */
+.panel_head~.panel_head {
+    margin-top: 36px;
+}
+
+/* ---------- 잘 맞는 유형 ---------- */
+
+.chemistry {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.chemistry li {
+    width: clamp(72px, 6.5vw, 100px);
+}
+
+.chemistry img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- 음주 스타일 ---------- */
+
+.result_desc {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    padding-left: 12px;
+    font: var(--PC-Body_Normal_16SB);
+    font-weight: 400;
+    font-size: 15px;
+    color: rgba(244, 239, 233, 0.92);
+}
+
+.result_desc li::before {
+    content: "· ";
+}
+
+/* margin-top:auto 로 칸 바닥에 붙이고, 그래도 앞 글과 붙지 않게 padding 으로 사이를 벌림 */
+/* 태그 셋은 줄을 바꾸지 않고 한 줄에 나란히 둠 */
+.result_tags {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 24px;
+    margin-top: auto;
+    padding-top: 32px;
+    /* 손글씨 글꼴이라 같은 크기여도 본문보다 작아 보임 */
+    font: var(--PC-point_20R);
+    font-size: 16px;
+    letter-spacing: var(--PC-point_20R-letter-spacing);
+    color: var(--kooksoondang_orange, #F29556);
+}
+
+.result_tags span {
+    /* 태그 하나가 가운데에서 끊기지 않게 */
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+/* ---------- 어울리는 술 ---------- */
+
+.liquor {
+    display: grid;
+    gap: 32px;
+    margin-top: 24px;
+    /* VIEW MORE 가 바닥에 붙어도 술 목록과 붙지 않게 */
+    margin-bottom: 20px;
+}
+
+.liquor_item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.liquor_bottle {
+    flex: 0 0 auto;
+    width: clamp(28px, 2.4vw, 38px);
+    height: auto;
+}
+
+.liquor_body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.liquor_name {
+    font: var(--PC-Body_Medium_18SB);
+    letter-spacing: var(--PC-Body_Medium_18SB-letter-spacing);
+    font-weight: 400;
+    font-size: 17px;
+    color: var(--test_ink);
+}
+
+/* 이름 왼쪽, 막대 오른쪽. 두 줄이 아니라 한 줄씩 짝을 이루게 두 칸 격자로 둠 */
+.liquor_stat {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px 20px;
+    margin-top: 12px;
+}
+
+.liquor_stat dt {
+    font-size: 13px;
+    color: rgba(244, 239, 233, 0.8);
+}
+
+.liquor_stat dt::before {
+    content: "· ";
+}
+
+/* 막대. 채우는 길이는 HTML 에서 style="--v:00%" 로 줌 */
+.liquor_stat i {
+    display: block;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.liquor_stat i::before {
+    content: "";
+    display: block;
+    width: var(--v, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--test_ink);
+}
+
+.btn_more {
+    align-self: center;
+    margin-top: auto;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: var(--bekseju_dark2, #5D504A);
+    color: var(--test_ink);
+    font: var(--PC-Body_Small_14SB);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.btn_more:hover {
+    opacity: 0.8;
+}
+
+/* ===================== 진행 표시 / 뒤로가기 ===================== */
+
+/* 인트로·결과에서는 test.js 가 hidden 을 붙여 숨김 */
+.btn_back,
+.btn_skip,
+.progress {
+    position: absolute;
+    top: calc(var(--frame) + 40px);
+    translate: 0 -50%;
+    z-index: 5;
+    font: var(--PC-Body_Small_14M);
+    color: var(--test_dim);
+}
+
+/* 종이 틀 바깥으로 나가지 않게 틀 폭만큼 안쪽으로 밀어 둠.
+   좌우 100px 은 .screen 의 좌우 여백과 같은 줄에 세우려는 값 */
+.btn_back {
+    left: calc(var(--frame) + 100px);
+}
+
+.btn_back,
+.btn_skip {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.btn_skip {
+    right: calc(var(--frame) + 100px);
+}
+
+.btn_back:hover,
+.btn_skip:hover {
+    color: var(--test_ink);
+}
+
+.progress {
+    left: 50%;
+    right: auto;
+    translate: -50% -50%;
+    letter-spacing: 2px;
+}
+
+.btn_back[hidden],
+.btn_skip[hidden],
+.progress[hidden] {
+    display: none;
+}
+
+/* ===================== 반응형 ===================== */
+
+/* 태블릿 */
+@media (max-width: 1024px) {
+    .screen {
+        gap: 36px;
+        padding: 72px 32px;
+    }
+
+    /* 할머니 기준 여백은 유지하고, 인트로 글 묶음만 별도로 들여씀 */
+    .screen_intro {
+        --intro-gutter: var(--gutter-x);
+        padding: 8.75rem 0 5.5rem var(--intro-gutter);
+        /* 제목·본문·버튼 묶음만 240px에서 시작하고, 할머니 위치는 유지 */
+        padding-left: 240px;
+    }
+
+    .intro_title {
+        font: var(--PC-Banner_96R);
+        letter-spacing: var(--PC-Banner_96R-letter-spacing);
+    }
+
+    .intro_text {
+        width: 20rem;
+    }
+
+    .intro_title .line {
+        font-size: 4rem;
+    }
+
+    .intro_cup {
+        width: 5.125rem;
+        left: 24%;
+        top: calc(42% + 2px);
+    }
+
+    .intro_desc {
+        font-size: 0.9375rem;
+    }
+
+    .question {
+        font: var(--PC-Heading1_24R);
+        letter-spacing: var(--PC-Heading1_24R-letter-spacing);
+    }
+
+    .result_card {
+        padding: 36px;
+    }
+
+    .result_title {
+        font-size: 36px;
+    }
+}
+
+/* 모바일 */
+@media (max-width: 767px) {
+    .screen {
+        gap: 28px;
+        padding: 96px 20px 64px;
+    }
+
+    /* 위 .screen 규칙이 뒤에 있어 padding-left 를 덮어쓰므로 여기서 다시 잡아 줌.
+       여백 값을 하나로 둬야 할머니 서는 자리도 같은 선에 맞음 */
+    .screen_intro {
+        --intro-gutter: clamp(1rem, calc(5.9vw - 5.23px), 2.5rem);
+        /* Keep the walker clear of the start button on narrow screens. */
+        --walker-size: clamp(13rem, 60vw, 16.25rem);
+        --walker-travel: clamp(3.5rem, 20vw, 5rem);
+        --walker-shift: calc(
+            50vw - var(--intro-gutter) - var(--walker-size) * 0.1
+        );
+        padding:
+            clamp(8.75rem, calc(15.82rem - 14.74vw), 12.5rem)
+            0
+            6rem
+            var(--intro-gutter);
+    }
+
+    .intro_title {
+        font: var(--PC-Banner_96R);
+        letter-spacing: var(--PC-Banner_96R-letter-spacing);
+    }
+
+    .intro_text {
+        width: clamp(10rem, 41.72vw, 20rem);
+    }
+
+    .intro_body {
+        gap: 2.8125rem;
+    }
+
+    .intro_title .line {
+        font-size: clamp(2.5rem, 8.34vw, 4rem);
+    }
+
+    .intro_cup {
+        width: clamp(3.25rem, 10.69vw, 5.125rem);
+        left: 22%;
+        top: calc(40% + 2px);
+    }
+
+    .intro_desc {
+        font-size: clamp(0.8125rem, 1.96vw, 0.9375rem);
+        line-height: 1.54;
+    }
+
+    .intro_actions .btn_start,
+    .intro_actions .btn_home {
+        padding: 0.75rem 1.75rem;
+    }
+
+    .intro_actions .btn_home {
+        display: none;
+    }
+
+    .question {
+        font-size: 20px;
+    }
+
+    /* 선택지가 옆으로 눌리지 않게 세로로 쌓음 */
+    .screen_question > .question {
+        font-size: 20px;
+    }
+
+    .choices {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .choice {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* 그림이 딸린 선택지는 좌우 배치를 유지하되 반씩 나눠 가짐.
+       세로로 쌓으면 그림 두 장이 화면 밖으로 밀림 */
+    /* Keep every answer group within the mobile viewport. */
+    .screen_question:not(.screen_pick):not(:has(.stage)) .choices {
+        transform: none;
+    }
+
+    #q2_yangban .choices,
+    #q2_pyeongmin .choices {
+        translate: none;
+    }
+
+    .picks {
+        gap: 12px;
+    }
+
+    .pick {
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+    }
+
+    .picks>.pick:first-child,
+    .picks>.pick:last-child {
+        translate: none;
+    }
+
+    .pick_img {
+        width: 100%;
+    }
+
+    /* 두 답의 글줄 수가 달라도(한쪽만 두 줄) 인물 두 명이 같은 높이에 서게 두 줄 자리를 미리 잡아 둠 */
+    .pick .choice {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 4.1em;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .btn_back,
+    .btn_skip,
+    .progress {
+        top: 40px;
+    }
+
+    .btn_back {
+        left: 20px;
+    }
+
+    .btn_skip {
+        right: 20px;
+    }
+
+    .progress {
+        left: 50%;
+        right: auto;
+    }
+
+    .result_card {
+        padding: 28px 20px;
+    }
+
+    .result_title {
+        font-size: 28px;
+    }
+}

@@ -1,0 +1,4080 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Products page
+
+   컬러 / 타이포 토큰은 common/common.css의 :root를 그대로 사용합니다.
+   여기서는 <main> 안쪽 Products 콘텐츠만 다룹니다.
+   header / footer는 건드리지 않습니다.
+========================================================================== */
+
+.products_main {
+  --products_max: 82.5rem;
+  --products_gutter: clamp(1.25rem, 5vw, 6.25rem);
+  --product_card_width: 18.75rem;
+
+  overflow-x: clip;
+
+  background: var(--makgeolli_light4);
+
+  color: var(--bekseju_darker_cold);
+}
+
+
+.products_container {
+  width: min(
+    calc(100% - (var(--products_gutter) * 2)),
+    var(--products_max)
+  );
+
+  margin-inline: auto;
+}
+
+
+/* =========================================================
+   Accessibility
+========================================================= */
+
+.a11y_hidden {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  margin: -1px;
+  padding: 0;
+
+  overflow: hidden;
+
+  border: 0;
+
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+}
+
+
+.products_main
+:where(a, button, input, [tabindex]):focus-visible {
+
+  outline:
+    3px solid
+    var(--kooksoondang_orange);
+
+  outline-offset: 3px;
+
+  border-radius: 0.625rem;
+}
+
+
+/* =========================================================
+   PRODUCTS HERO
+========================================================= */
+
+.products_hero {
+  position: relative;
+
+  display: grid;
+  place-items: start center;
+
+  width: 100%;
+
+  height: 100svh;
+  min-height: 100svh;
+
+  padding-block:
+    clamp(7rem, 11vw, 11.5rem) 0;
+
+  overflow: hidden;
+
+  isolation: isolate;
+
+  z-index: 1;
+
+  background:
+    radial-gradient(
+      ellipse 58% 46% at 50% 66%,
+      rgba(214, 196, 182, 0.75) 0%,
+      rgba(214, 196, 182, 0) 72%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fbf9f8 26%,
+      #ede5e0 66%,
+      #d8ccc4 100%
+    );
+}
+
+
+/* =========================================================
+   HERO TITLE
+========================================================= */
+
+.products_hero_inner {
+  position: relative;
+
+  z-index: 5;
+
+  width: min(
+    calc(100% - (var(--products_gutter) * 2)),
+    var(--products_max)
+  );
+
+  text-align: center;
+
+  transform-origin: center center;
+
+  will-change: transform;
+}
+
+
+.products_hero_title {
+  font: var(--PC-Banner_96B);
+
+  font-size: 96px;
+
+  /* 위로 40px */
+  margin-top: -40px;
+
+  letter-spacing:
+    var(--PC-Banner_96B-letter-spacing);
+
+  color:
+    var(--bekseju_darker_cold);
+
+  text-wrap: balance;
+}
+
+
+.products_hero_title span {
+  display: block;
+}
+
+
+/* =========================================================
+   HERO STAGE
+========================================================= */
+
+.products_hero_stage {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+
+  transform-origin: center center;
+
+  will-change: transform;
+}
+
+
+/* =========================================================
+   WATER SPLASH
+========================================================= */
+
+.hero_splash {
+  position: absolute;
+
+  left: 50%;
+  top: 70%;
+
+  /* Keep the splash centered independently of GSAP scale transforms. */
+  translate: -50% -50%;
+
+  width:
+    clamp(31.2rem, 54vw, 64.8rem);
+
+  height: auto;
+
+  z-index: 1;
+
+  transform: none;
+
+  transform-origin: center center;
+
+  opacity: 1;
+
+  pointer-events: none;
+
+  will-change:
+    transform,
+    opacity;
+}
+
+
+/* =========================================================
+   HERO BOTTLES
+========================================================= */
+
+.hero_bottle {
+  position: absolute;
+
+  width: auto;
+
+  z-index: 2;
+
+  transform-origin: center center;
+
+  filter:
+    drop-shadow(
+      0 1.25rem 1.875rem
+      rgba(76, 59, 51, 0.18)
+    );
+
+  will-change:
+    transform,
+    opacity;
+}
+
+
+/* 중앙 백세주 */
+
+.hero_bottle_center {
+  left: 50%;
+  /* 아래로 200px 내렸다가 다시 100px 올림 */
+  top: calc(71% + 100px);
+
+  /* GSAP animates transform; layout centering stays on the individual translate. */
+  translate: -50% -50%;
+
+  height: 69.6%;
+
+  z-index: 4;
+
+  transform: none;
+}
+
+
+/* 왼쪽 위 Rice */
+.hero_bottle_rice {
+  /* 왼쪽 아래 대각선으로 200px (한 축당 200 / √2 ≒ 141px) */
+  left: calc(11.5% - 141px);
+  top: calc(38% + 141px);
+
+  height: 46.8%;
+
+  /* 시안 기울기 -46.41° (시계 방향) */
+  transform:
+    translate(-50%, -50%)
+    rotate(46.41deg);
+}
+
+
+/* 왼쪽 아래 Draft */
+
+.hero_bottle_draft {
+  /* 오른쪽 아래 대각선 141px 에서 다시 왼쪽 50px / 위 100px / 아래 50px */
+  left: calc(9.2% + 91px);
+  top: calc(80% + 91px);
+
+  height: 52.8%;
+
+  /* 시안 기울기 -20.98° (시계 방향) */
+  transform:
+    translate(-50%, -50%)
+    rotate(20.98deg);
+}
+
+
+/* 오른쪽 위 1000 */
+
+.hero_bottle_prebiotics {
+  left: 87.4%;
+  /* 아래로 20px */
+  top: calc(33% + 20px);
+
+  height: 41.58%;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(17deg);
+}
+
+
+/* 오른쪽 아래 Strawberry */
+
+.hero_bottle_strawberry {
+  left: 92.6%;
+  /* 아래로 80px */
+  top: calc(81% + 80px);
+
+  height: 50.4%;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(-33deg);
+}
+
+
+/* =========================================================
+   HERO BLACK FADE
+
+   JS에서 opacity를 변경합니다.
+========================================================= */
+
+.products_hero_dim {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 20;
+
+  background: #000;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  will-change: opacity;
+}
+
+
+/* =========================================================
+   NEXT CONTENT LAYER
+
+   Hero보다 위에 배치해서
+   다음 콘텐츠가 Hero를 덮는 구조입니다.
+========================================================= */
+
+.products_content_layer {
+  position: relative;
+
+  z-index: 50;
+
+  width: 100%;
+
+  min-height: 100svh;
+
+  background:
+    var(--makgeolli_light4);
+
+  border-radius:
+    2rem 2rem 0 0;
+
+  box-shadow:
+    0 -2rem 4rem
+    rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+
+  will-change: transform;
+}
+
+
+/*
+ * 이 페이지만 콘텐츠 레이어가 z-index: 50 이라
+ * 공용 푸터의 파도(.site_footer_wave, z-index: 0)가
+ * 레이어의 불투명 배경에 가려져 푸터 윗변이 평평해 보였습니다.
+ * 푸터를 레이어보다 위로 올려 다른 페이지와 같은 파도가 보이게 합니다.
+ */
+.site_footer {
+  position: relative;
+
+  z-index: 60;
+}
+
+
+/* =========================================================
+   TASTE / EXPERIENCE FILTER
+========================================================= */
+
+.experience_filter {
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  padding-block:
+    clamp(3rem, 4.5vw, 5rem) 0;
+
+  text-align: center;
+
+  background:
+    var(--makgeolli_light4);
+}
+
+
+.experience_filter_title {
+  font:
+    700
+    clamp(1.5rem, 2.1vw, 2.5rem) / 1.3
+    var(--font-Pretendard);
+
+  letter-spacing: -1px;
+
+  color:
+    var(--bekseju_dark1);
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.craving_search {
+  display: flex;
+
+  align-items: center;
+
+  gap: 0.75rem;
+
+  width:
+    min(100%, 53.125rem);
+
+  height:
+    clamp(3rem, 3.2vw, 3.75rem);
+
+  margin:
+    clamp(1.5rem, 2.1vw, 2.5rem)
+    auto
+    0;
+
+  padding-inline:
+    clamp(1.25rem, 1.7vw, 2rem);
+
+  border-radius: 20px;
+
+  background:
+    var(--makgeolli_light2);
+}
+
+
+.craving_search_input {
+  flex: 1;
+
+  min-width: 0;
+
+  height: 100%;
+
+  border: 0;
+
+  background: transparent;
+
+  font:
+    var(--PC-Body_Normal_16SB);
+
+  font-weight: 500;
+
+  color:
+    var(--bekseju_dark1);
+}
+
+
+.craving_search_input::placeholder {
+  color:
+    var(--bekseju_dark3);
+
+  font-weight: 500;
+}
+
+
+.craving_search_input:focus {
+  outline: none;
+}
+
+
+.craving_search:focus-within {
+  outline:
+    3px solid
+    var(--kooksoondang_orange);
+
+  outline-offset: 3px;
+}
+
+
+.craving_search_input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+.craving_search_button {
+  display: grid;
+
+  place-items: center;
+
+  flex: none;
+
+  width: 2.375rem;
+  height: 2.125rem;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+
+.craving_search_icon {
+  display: block;
+
+  width: 2.375rem;
+  height: 2.125rem;
+
+  background:
+    var(--kooksoondang_orange);
+
+  -webkit-mask:
+    url('products_asset/icon/cup.svg')
+    no-repeat center / contain;
+
+  mask:
+    url('products_asset/icon/cup.svg')
+    no-repeat center / contain;
+
+  transition:
+    transform 200ms ease;
+}
+
+
+.craving_search_button:hover
+.craving_search_icon {
+
+  transform:
+    translateY(-2px);
+}
+
+
+/* =========================================================
+   EXPERIENCE TAGS
+========================================================= */
+
+.experience_tags {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  gap:
+    0.5rem
+    clamp(1rem, 1.7vw, 2rem);
+
+  margin-top:
+    clamp(1rem, 1.5vw, 1.75rem);
+}
+
+
+.experience_tag {
+  padding:
+    0.25rem 0.125rem;
+
+  border: 0;
+
+  background: transparent;
+
+  font:
+    var(--PC-Body_Normal_16SB);
+
+  font-weight: 500;
+
+  color:
+    var(--bekseju_dark2);
+
+  text-decoration: underline;
+
+  text-underline-offset:
+    0.25rem;
+
+  cursor: pointer;
+
+  transition:
+    color 180ms ease;
+}
+
+
+.experience_tag:hover {
+  color:
+    var(--kooksoondang_orange);
+}
+
+
+.experience_tag.is_active {
+  font-weight: 700;
+
+  color:
+    var(--kooksoondang_orange);
+}
+
+
+.experience_tag.is_active::after {
+  content: ' ×';
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   PRODUCT SHOWCASE
+========================================================= */
+
+.product_showcase {
+  position: relative;
+
+  z-index: 1;
+
+  padding-block:
+    clamp(2rem, 3.5vw, 4rem)
+    clamp(3.75rem, 7vw, 8.5rem);
+
+  text-align: center;
+
+  background:
+    var(--makgeolli_light4);
+}
+
+
+.product_showcase_title {
+  font:
+    var(--PC-Display3_48B);
+
+  font-size:
+    clamp(1.75rem, 2.5vw, 3rem);
+
+  letter-spacing:
+    var(--PC-Display3_48B-letter-spacing);
+
+  color:
+    var(--bekseju_darker_cold);
+}
+
+
+/* =========================================================
+   PRODUCT CATEGORY
+========================================================= */
+
+.product_category {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  gap:
+    0.75rem
+    clamp(0.75rem, 1.25vw, 1.5rem);
+
+  margin-top:
+    clamp(1.25rem, 1.7vw, 2rem);
+}
+
+
+.category_button {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width:
+    clamp(6.5rem, 9vw, 9.125rem);
+
+  height:
+    clamp(2.5rem, 2.7vw, 3.25rem);
+
+  padding-inline:
+    clamp(1rem, 1.7vw, 2rem);
+
+  border: 0;
+
+  border-radius:
+    4px 4px 32px 32px;
+
+  background:
+    var(--makgeolli_light1);
+
+  font:
+    var(--PC-Body_Small_14SB);
+
+  letter-spacing: 0.02em;
+
+  color:
+    var(--bekseju_dark2);
+
+  cursor: pointer;
+
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+
+.category_button:not([aria-disabled="true"]):hover {
+  color:
+    var(--kooksoondang_orange);
+}
+
+
+.category_button.is_active {
+  background:
+    var(--bekseju_dark2);
+
+  color:
+    var(--makgeolli_light4);
+}
+
+
+.category_button:disabled {
+  cursor: default;
+
+  opacity: 0.5;
+
+  pointer-events: none;
+}
+
+
+/*
+ * 준비중 카테고리.
+ * 흐린 모양은 :disabled 와 같게 두되,
+ * 안내를 띄워야 하므로 클릭은 받는다.
+ */
+.category_button[aria-disabled="true"] {
+  cursor: default;
+
+  opacity: 0.5;
+}
+
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.product_grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    3rem 2.5rem;
+
+  margin-top:
+    clamp(1.5rem, 2.1vw, 2.5rem);
+}
+
+
+.product_card {
+  border-radius:
+    0.625rem;
+
+  background:
+    var(--makgeolli_light2);
+
+  cursor: pointer;
+}
+
+
+.product_card[hidden] {
+  display: none;
+}
+
+
+.product_card > article {
+  /*
+   * 좌우 안쪽 여백.
+   * hover 때 뒤 배경이 카드 끝까지 꽉 차야 해서
+   * 그 폭을 여기서 변수로 잡아 두고 아래에서 다시 씀
+   */
+  --card_pad_x:
+    clamp(0.5rem, 1.05vw, 1.25rem);
+
+  /* 카드를 덮는 링크(.product_link)의 기준 */
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  height: 100%;
+
+  padding:
+    clamp(1.25rem, 1.7vw, 1.75rem)
+    var(--card_pad_x)
+    clamp(1.25rem, 1.7vw, 2rem);
+
+  border-radius: inherit;
+
+  transition:
+    box-shadow 320ms ease;
+}
+
+
+.product_card > article:hover,
+.product_card > article:focus-visible,
+.product_card > article:focus-within {
+
+  box-shadow:
+    0 1rem 2rem
+    rgba(76, 59, 51, 0.10);
+}
+
+
+/* 카드 전체를 덮는 링크.
+   병(z-index 2)보다 위에 둬야 어디를 눌러도 링크가 받음 */
+.product_link {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 3;
+
+  border-radius: inherit;
+}
+
+
+/* =========================================================
+   PRODUCT VISUAL
+========================================================= */
+
+.product_media {
+  position: relative;
+
+  width: 100%;
+
+  aspect-ratio:
+    260 / 280;
+
+  /*
+   * hover 때 뒤 배경이 카드 좌우 여백 바깥까지 넓어져야 해서
+   * 잘라 내지 않음 (원래는 hidden 이었음)
+   */
+  overflow: visible;
+
+  border-radius:
+    0.5rem;
+}
+
+
+/* 원형 배경 */
+
+.product_tone {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  /* 96% 에서 5% + 10% 줄임 */
+  width: 82.08%;
+
+  /*
+   * 세로도 % 로 직접 적음. aspect-ratio 로 정사각형을 만들면
+   * 그 속성은 전환이 안 걸려서, hover 를 뗄 때 폭이 아직 넓은 상태로
+   * aspect-ratio 만 먼저 되돌아가 커다란 원이 되었다가 줄어든다.
+   *
+   * 값은 aspect-ratio: 1 일 때와 같은 픽셀.
+   * .product_media 가 260 / 280 이므로
+   * 82.08% x (260 / 280) = 76.22%
+   */
+  height: 76.22%;
+
+  border-radius: 50%;
+
+  background:
+    var(
+      --product_tone,
+      var(--makgeolli_light1)
+    );
+
+  transform:
+    translate(-50%, -50%);
+
+  transform-origin:
+    center center;
+
+  transition:
+    width 0.45s
+      cubic-bezier(
+        0.22,
+        1,
+        0.36,
+        1
+      ),
+
+    height 0.45s
+      cubic-bezier(
+        0.22,
+        1,
+        0.36,
+        1
+      ),
+
+    border-radius 0.45s
+      cubic-bezier(
+        0.22,
+        1,
+        0.36,
+        1
+      );
+}
+
+
+/* Hover 시 원형 → 직사각형 */
+
+.product_card > article:hover
+.product_tone,
+
+.product_card > article:focus-visible
+.product_tone,
+
+.product_card > article:focus-within
+.product_tone {
+
+  /* 카드 좌우 여백까지 먹고 들어가 끝에서 끝까지 참 */
+  width:
+    calc(100% + var(--card_pad_x) * 2);
+
+  /* 동그라미와 같은 비율로 5% + 10% 줄임 */
+  height:
+    clamp(
+      128.25px,
+      10.43vw,
+      200.07px
+    );
+
+  border-radius: 0;
+}
+
+
+/* =========================================================
+   FRUIT
+========================================================= */
+
+/* 평소에는 숨어 있다가 hover 때 뒤 배경이 네모로 바뀌는 것과
+   거의 동시에(0.1초 뒤) 튀어 나옴.
+   지연은 hover 쪽 transition 에만 걸어 둠.
+   여기(기본값)에 걸면 커서를 뗄 때도 0.1초 늦게 사라져 굼떠 보인다 */
+.product_fruit {
+  position: absolute;
+
+  top: 54%;
+  left: 50%;
+
+  z-index: 1;
+
+  /* 78% 에서 10% 키움 */
+  width: 85.8%;
+
+  height: auto;
+
+  opacity: 0;
+
+  transform:
+    translate(-50%, -50%)
+    scale(0.8);
+
+  transition:
+    transform 0.3s
+      cubic-bezier(
+        0.22,
+        1,
+        0.36,
+        1
+      ),
+
+    opacity 0.22s ease;
+}
+
+
+.product_card > article:hover
+.product_fruit,
+
+.product_card > article:focus-visible
+.product_fruit,
+
+.product_card > article:focus-within
+.product_fruit {
+
+  opacity: 1;
+
+  transform:
+    translate(-50%, -50%)
+    scale(1.03);
+
+  /* 살짝 넘쳤다 돌아오는 곡선이라 "톡" 튀어나오는 느낌이 남 */
+  transition:
+    transform 0.42s
+      cubic-bezier(
+        0.34,
+        1.56,
+        0.64,
+        1
+      )
+      0.1s,
+
+    opacity 0.24s ease 0.1s;
+}
+
+
+/* =========================================================
+   BOTTLE
+========================================================= */
+
+.product_bottle {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  z-index: 2;
+
+  width: auto;
+
+  max-width: none;
+
+  height: 100%;
+
+  filter:
+    drop-shadow(
+      0 0.75rem 1rem
+      rgba(76, 59, 51, 0.16)
+    );
+
+  transform:
+    translate(-50%, -50%);
+
+  transition:
+    transform 0.45s
+      cubic-bezier(
+        0.22,
+        1,
+        0.36,
+        1
+      );
+}
+
+
+.product_card > article:hover
+.product_bottle,
+
+.product_card > article:focus-visible
+.product_bottle,
+
+.product_card > article:focus-within
+.product_bottle {
+
+  transform:
+    translate(
+      -50%,
+      calc(-50% - 0.15rem)
+    );
+}
+
+
+/* =========================================================
+   PRODUCT TEXT
+========================================================= */
+
+.product_name {
+  margin-top:
+    clamp(1rem, 1.4vw, 1.5rem);
+
+  font:
+    var(--PC-Body_Large_20SB);
+
+  font-size:
+    clamp(0.875rem, 1.05vw, 1.25rem);
+
+  line-height: 1.3;
+
+  color:
+    var(--bekseju_darker_cold);
+}
+
+
+.product_taste {
+  margin-top: 0.5rem;
+
+  font:
+    var(--PC-Body_Small_14M);
+
+  font-size:
+    clamp(0.75rem, 0.73vw, 0.875rem);
+
+  line-height: 1.4;
+
+  color:
+    var(--bekseju_dark2);
+}
+
+
+.product_empty {
+  margin-top: 3rem;
+
+  font:
+    var(--PC-Body_Medium_18SB);
+
+  font-weight: 500;
+
+  color:
+    var(--bekseju_dark2);
+}
+
+
+.product_empty[hidden] {
+  display: none;
+}
+
+/* =========================================================
+   VIEW ALL
+========================================================= */
+
+.view_all_wrap {
+  margin-top:
+    clamp(2.5rem, 3.2vw, 3.75rem);
+}
+
+
+.view_all_button {
+  display: inline-flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 0.375rem;
+
+  padding:
+    0.25rem 0.5rem;
+
+  border: 0;
+
+  background: transparent;
+
+  font:
+    var(--PC-Body_Large_20SB);
+
+  font-size:
+    clamp(0.875rem, 1.05vw, 1.25rem);
+
+  letter-spacing: 0.04em;
+
+  color:
+    var(--bekseju_darker_cold);
+
+  text-decoration: underline;
+
+  text-underline-offset:
+    0.375rem;
+
+  cursor: pointer;
+
+  transition:
+    color 180ms ease;
+}
+
+
+.view_all_button:hover {
+  color:
+    var(--kooksoondang_orange);
+}
+
+
+.view_all_chevron {
+  display: block;
+
+  /*
+   * 이전 렌더 크기(0.88725rem x 1.47875rem) 기준
+   * 가로 +30% / 세로 +10%
+   * contain은 비율을 유지해서 가로가 안 늘어나므로
+   * mask-size를 100% 100%로 늘려 채웁니다.
+   */
+  width: 1.15325rem;
+  height: 1.62675rem;
+
+  background:
+    currentColor;
+
+  -webkit-mask:
+    url('../asset/icon/chevron_down_1.svg')
+    no-repeat center / 100% 100%;
+
+  mask:
+    url('../asset/icon/chevron_down_1.svg')
+    no-repeat center / 100% 100%;
+
+  transform: translateY(0);
+
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* VIEW ALL 호버 시 화살표 아래로 이동 */
+.view_all_button:hover
+.view_all_chevron {
+  transform:
+    translateY(12px);
+}
+
+/* =========================================================
+   BEGINNER'S STARTER KIT
+========================================================= */
+
+.starter_kit {
+  padding-block:
+    clamp(3rem, 5.2vw, 6.25rem);
+
+  background:
+    var(--makgeolli_light2);
+}
+
+
+.starter_kit_inner {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 5fr)
+    minmax(0, 7fr);
+
+  align-items: center;
+
+  gap:
+    clamp(2rem, 4vw, 4rem);
+
+  width:
+    min(
+      calc(
+        100% -
+        (var(--products_gutter) * 2)
+      ),
+      107.5rem
+    );
+
+  margin-inline: auto;
+}
+
+
+.starter_kit_copy {
+  position: relative;
+
+  padding-bottom:
+    clamp(0rem, 3vw, 3.5rem);
+}
+
+
+.starter_kit_title {
+  font:
+    700
+    clamp(1.5rem, 2.1vw, 2.5rem) / 1.25
+    var(--font-Pretendard);
+
+  letter-spacing: -1px;
+
+  color:
+    var(--bekseju_dark1);
+}
+
+
+.starter_kit_desc {
+  margin-top:
+    clamp(0.75rem, 1.1vw, 1.25rem);
+
+  font:
+    var(--PC-Body_Medium_18SB);
+
+  font-size:
+    clamp(0.875rem, 0.95vw, 1.125rem);
+
+  line-height: 1.5;
+
+  color:
+    var(--bekseju_dark2);
+}
+
+
+/* =========================================================
+   STARTER KIT CTA
+========================================================= */
+
+.starter_kit_cta {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width:
+    clamp(9rem, 11.5vw, 13.75rem);
+
+  height:
+    clamp(2.5rem, 2.4vw, 2.875rem);
+
+  /* 아래로 30px */
+  margin-top:
+    calc(clamp(1.5rem, 2.6vw, 3.125rem) + 30px);
+
+  padding-inline: 1.5rem;
+
+  border: 0;
+
+  /* 피그마 radius */
+  border-radius: 4px 4px 32px 32px;
+
+  background:
+    var(--kooksoondang_orange);
+
+  font:
+    var(--PC-Body_Small_14SB);
+
+  letter-spacing: 0.06em;
+
+  color:
+    var(--makgeolli_White);
+
+  cursor: pointer;
+
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+
+.starter_kit_cta:hover {
+  background:
+    #e07f3d;
+
+  transform:
+    translateY(-2px);
+}
+
+
+/* =========================================================
+   STARTER KIT TEXT REVEAL
+========================================================= */
+
+.starter_kit_title,
+.starter_kit_desc {
+  overflow: hidden;
+}
+
+.starter_kit_title .char,
+.starter_kit_desc .char {
+  display: inline-block;
+
+  will-change:
+    transform,
+    opacity;
+}
+
+
+/* 버튼 모션용 */
+.starter_kit_cta {
+  will-change:
+    transform,
+    opacity;
+}
+
+
+/* =========================================================
+   STARTER KIT CHARACTER
+========================================================= */
+
+.starter_kit_character {
+  position: absolute;
+
+  /* 오른쪽으로 30px (right 를 그만큼 줄임) */
+  right:
+    calc(clamp(0rem, 6vw, 6rem) - 30px);
+
+  /* 아래로 30px + 20px */
+  bottom: -50px;
+
+  width: 270px;
+  height: 270px;
+
+  opacity: 0.15;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   STARTER KIT CARD LIST
+========================================================= */
+
+.starter_kit_list {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+}
+
+
+.starter_kit_card {
+  position: relative;
+
+  flex:
+    0 0 auto;
+
+  width:
+    clamp(8rem, 16.5vw, 19.75rem);
+
+  padding:
+    clamp(1rem, 1.6vw, 1.875rem)
+    clamp(0.75rem, 1.2vw, 1.5rem)
+    clamp(1.25rem, 1.8vw, 2.125rem);
+
+  border-radius: 50px;
+
+  background:
+    var(--makgeolli_light1);
+
+  /* 시안 값 : X 1 / Y 1 / 흐림 4 / 스프레드 0 / #000000 10% */
+  box-shadow:
+    1px 1px 4px 0
+    rgba(0, 0, 0, 0.1);
+
+  text-align: center;
+
+  transition:
+    transform 300ms ease;
+}
+
+
+/*
+ * GSAP Starter Kit 모션과 충돌하지 않도록
+ * 기본 transform은 JS에서 제어합니다.
+ */
+
+.starter_kit_card:nth-child(1) {
+  z-index: 3;
+}
+
+
+.starter_kit_card:nth-child(2) {
+  z-index: 2;
+
+  margin-left:
+    clamp(-1.5rem, -1.4vw, -0.75rem);
+}
+
+
+.starter_kit_card:nth-child(3) {
+  z-index: 1;
+
+  margin-left:
+    clamp(-1.5rem, -1.4vw, -0.75rem);
+}
+
+
+.starter_kit_card:hover {
+  z-index: 4;
+}
+
+
+/* =========================================================
+   BEST STAMP
+========================================================= */
+
+.starter_kit_best {
+  position: absolute;
+
+  top:
+    clamp(-1.75rem, -2vw, -1rem);
+
+  left:
+    clamp(-1.75rem, -2vw, -1rem);
+
+  z-index: 2;
+
+  display: grid;
+
+  place-items: center;
+
+  width:
+    clamp(3.25rem, 5.2vw, 6.25rem);
+
+  aspect-ratio: 1;
+
+  border:
+    clamp(3px, 0.32vw, 6px)
+    solid
+    #f8981c;
+
+  border-radius: 50%;
+
+  /* 링 안쪽으로 카드가 비치도록 투명 처리 */
+  background: transparent;
+
+  /* 기존 clamp(0.75rem, 1.15vw, 1.375rem)에서 5px 키움 */
+  font:
+    700
+    clamp(1.0625rem, calc(1.15vw + 5px), 1.6875rem) / 1
+    var(--font-Pretendard);
+
+  letter-spacing:
+    0.02em;
+
+  color:
+    #f8981c;
+
+  transform:
+    rotate(-12deg);
+}
+
+
+/* =========================================================
+   STARTER KIT VISUAL
+========================================================= */
+
+.starter_kit_visual {
+  position: relative;
+
+  display: block;
+
+  aspect-ratio:
+    1 / 0.95;
+}
+
+
+.starter_kit_splash {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 100%;
+  height: auto;
+
+  transform:
+    translate(-50%, -50%);
+}
+
+
+.starter_kit_can {
+  position: absolute;
+
+  top: 58%;
+  left: 30%;
+
+  width: 42%;
+  height: auto;
+
+  /* 제품 사진을 가운데 기준으로 살짝 기울임 */
+  transform:
+    translate(-50%, -50%)
+    rotate(-8deg);
+
+  transform-origin:
+    center center;
+}
+
+
+.starter_kit_bottle {
+  position: absolute;
+
+  top: 50%;
+  left: 62%;
+
+  z-index: 1;
+
+  width: auto;
+
+  max-width: none;
+
+  height: 92%;
+
+  filter:
+    drop-shadow(
+      0 0.5rem 0.875rem
+      rgba(76, 59, 51, 0.16)
+    );
+
+  /* 제품 사진을 가운데 기준으로 살짝 기울임 */
+  transform:
+    translate(-50%, -50%)
+    rotate(-8deg);
+
+  transform-origin:
+    center center;
+}
+
+
+.starter_kit_name {
+  margin-top:
+    clamp(0.5rem, 0.9vw, 1rem);
+
+  font:
+    700
+    clamp(0.8125rem, 1.05vw, 1.25rem) / 1.35
+    var(--font-Pretendard);
+
+  color:
+    var(--bekseju_dark1);
+}
+
+/* =========================================================
+   STARTER KIT MOTION
+========================================================= */
+
+.starter_kit {
+  overflow: hidden;
+}
+
+.starter_kit_title,
+.starter_kit_desc,
+.starter_kit_cta,
+.starter_kit_character,
+.starter_kit_card,
+.starter_kit_best {
+  will-change: transform, opacity;
+}
+
+.starter_kit_card {
+  transform-origin: center center;
+}
+
+.starter_kit_best {
+  transform-origin: center center;
+}
+
+/* =========================================================
+   BRAND KEYWORD
+========================================================= */
+
+.brand_keyword {
+  /*
+   * 위는 그대로.
+   *
+   * 아래는 "파도 꼭대기까지" 80px.
+   * 푸터 파도는 푸터 상자 위로 솟아 있어서
+   * 그냥 80px 만 주면 파도가 그 자리를 다 먹어 버린다.
+   *
+   * 솟는 높이 = 파도 그림 높이(가로의 540/1920) × 18.4%
+   *           = 가로의 5.175%
+   * 패딩 % 는 가로 기준이라 화면 폭이 변해도 그대로 맞는다.
+   */
+  padding-block:
+    clamp(2.5rem, 5.2vw, 6.25rem)
+    calc(80px + 5.175%);
+
+  overflow: hidden;
+
+  background:
+    var(--makgeolli_light4);
+
+  user-select: none;
+}
+
+
+/* =========================================================
+   KEYWORD ROW
+   피그마 기준 높이: 110px
+========================================================= */
+
+.keyword_row {
+  display: flex;
+
+  align-items: center;
+
+  width: 100%;
+
+  height:
+    clamp(70px, 5.73vw, 110px);
+
+  overflow: hidden;
+}
+
+
+/* 첫 번째 줄과 두 번째 줄 사이 간격 */
+
+.keyword_row + .keyword_row {
+  /* 기존 간격 + 40px */
+  margin-top:
+    calc(clamp(0.5rem, 1.1vw, 1.25rem) + 40px);
+}
+
+
+/* =========================================================
+   KEYWORD TRACK
+========================================================= */
+
+.keyword_track {
+  display: flex;
+
+  align-items: center;
+
+  width: max-content;
+
+  height: 100%;
+
+  animation:
+    keyword_scroll
+    32s
+    linear
+    infinite;
+}
+
+
+/* 아래쪽 Dark Row는 반대 방향 */
+
+.keyword_row_dark
+.keyword_track {
+  animation-duration: 40s;
+
+  animation-direction: reverse;
+}
+
+
+/* =========================================================
+   KEYWORD GROUP
+========================================================= */
+
+.keyword_group {
+  display: flex;
+
+  align-items: center;
+
+  height: 100%;
+
+  gap:
+    clamp(1rem, 2.1vw, 2.5rem);
+
+  padding-right:
+    clamp(1rem, 2.1vw, 2.5rem);
+
+  font:
+    var(--PC-Banner_96B);
+
+  font-size:
+    clamp(2.25rem, 5vw, 6rem);
+
+  line-height: 1;
+
+  letter-spacing:
+    var(--PC-Banner_96B-letter-spacing);
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   KEYWORD IMAGE
+========================================================= */
+
+.keyword_group img {
+  flex: none;
+
+  width:
+    clamp(2.25rem, 4.6vw, 5.5rem);
+
+  max-height: 90%;
+
+  height: auto;
+
+  object-fit: contain;
+}
+
+
+/* 윗줄 잔 */
+.keyword_row_light .keyword_group img {
+  transform: rotate(11.42deg);
+}
+
+
+/* 아랫줄 잔 */
+.keyword_row_dark .keyword_group img {
+  transform: rotate(-12.58deg);
+}
+
+
+/* =========================================================
+   KEYWORD COLORS
+========================================================= */
+
+.keyword_row_light
+.keyword_group {
+  color:
+    var(--makgeolli_light1);
+}
+
+
+.keyword_row_dark
+.keyword_group {
+  color:
+    var(--bekseju_dark4);
+}
+
+/* =========================================================
+   KEYWORD ANIMATION
+========================================================= */
+
+@keyframes keyword_scroll {
+
+  from {
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      );
+  }
+
+  to {
+    transform:
+      translate3d(
+        -50%,
+        0,
+        0
+      );
+  }
+
+}
+
+
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 120rem) {
+
+  .products_main {
+    --products_gutter: 6.25rem;
+  }
+
+
+  .products_hero {
+    height: 100svh;
+
+    min-height: 100svh;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 80rem) {
+
+  .product_grid {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0, 1fr)
+      );
+
+    gap:
+      2.5rem 2rem;
+  }
+
+
+  .starter_kit_inner {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    justify-items: center;
+
+    text-align: center;
+  }
+
+
+  .starter_kit_copy {
+    max-width: 34rem;
+
+    padding-bottom: 0;
+  }
+
+
+.starter_kit_character {
+  position: absolute;
+
+  right: -2.5rem;
+  bottom: -2rem;
+
+  width: 270px;
+  height: 270px;
+
+  pointer-events: none;
+}
+
+  .starter_kit_list {
+    justify-content: center;
+
+    width: 100%;
+  }
+
+
+  .starter_kit_card {
+    width:
+      clamp(7rem, 27vw, 15rem);
+  }
+
+}
+
+
+/* =========================================================
+   TABLET ONLY (768px - 1024px)
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+  .products_main {
+    --products_gutter: clamp(2.5rem, 7.3vw, 4.75rem);
+  }
+
+  .site_header_inner {
+    position: relative;
+    width: calc(100% - clamp(5rem, 14.6vw, 9.5rem));
+    min-height: 4.5rem;
+    padding: 1.25rem 0;
+  }
+
+  .site_header_left {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .primary_nav {
+    display: none;
+  }
+
+  .site_logo_mark {
+    width: clamp(8.75rem, 18vw, 11.5rem);
+  }
+
+  .site_search {
+    margin-left: auto;
+  }
+
+  .site_search_input {
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .search_button img {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .products_hero {
+    height: clamp(47rem, 96vw, 60rem);
+    min-height: 0;
+    padding-top: clamp(7.25rem, 15vw, 9.5rem);
+  }
+
+  .products_hero_title {
+    font-size: clamp(2.65rem, 5.7vw, 3.75rem);
+    line-height: 0.92;
+  }
+
+  .hero_splash {
+    top: 67%;
+    width: clamp(34rem, 77vw, 49rem);
+  }
+
+  .hero_bottle_center {
+    top: 69%;
+    height: 55%;
+  }
+
+  .hero_bottle_rice {
+    left: 5%;
+    top: 37%;
+    height: 31%;
+  }
+
+  .hero_bottle_draft {
+    left: 8%;
+    top: 81%;
+    height: 34%;
+  }
+
+  .hero_bottle_prebiotics {
+    left: 94%;
+    top: 34%;
+    height: 27%;
+  }
+
+  .hero_bottle_strawberry {
+    left: 94%;
+    top: 80%;
+    height: 32%;
+  }
+
+  .products_content_layer {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .experience_filter {
+    padding-top: clamp(3.5rem, 7vw, 4.5rem);
+  }
+
+  .experience_filter_title {
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+  }
+
+  .craving_search {
+    width: min(100%, 36rem);
+    height: 3.25rem;
+    margin-top: 1.75rem;
+    padding-inline: 1.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .craving_search_input,
+  .experience_tag {
+    font-size: clamp(0.75rem, 1.55vw, 0.95rem);
+  }
+
+  .craving_search_icon {
+    width: 1.9rem;
+    height: 1.7rem;
+  }
+
+  .experience_tags {
+    gap: 0.5rem clamp(1.25rem, 3vw, 2rem);
+    margin-top: 1rem;
+  }
+
+  .product_showcase {
+    padding-block: clamp(4.5rem, 8vw, 5.5rem) clamp(6rem, 11vw, 7rem);
+  }
+
+  .product_showcase_title {
+    font-size: clamp(1.85rem, 3.8vw, 2.4rem);
+  }
+
+  .product_category {
+    flex-wrap: nowrap;
+    gap: clamp(0.5rem, 1.5vw, 0.9rem);
+    margin-top: 2rem;
+  }
+
+  .category_button {
+    min-width: 0;
+    width: clamp(6.5rem, 17vw, 9.25rem);
+    height: clamp(2.75rem, 5.3vw, 3.25rem);
+    padding-inline: clamp(0.6rem, 1.5vw, 1rem);
+    font-size: clamp(0.68rem, 1.35vw, 0.85rem);
+  }
+
+  .product_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3.2vw, 2rem);
+    max-width: 42rem;
+    margin: clamp(2rem, 4vw, 2.5rem) auto 0;
+  }
+
+  .product_card > article {
+    padding: clamp(1.25rem, 2.8vw, 1.75rem);
+  }
+
+  .product_media {
+    aspect-ratio: 1 / 0.92;
+  }
+
+  .product_tone {
+    width: 88%;
+  }
+
+  .product_name {
+    margin-top: 1rem;
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+  }
+
+  .product_taste {
+    margin-top: 0.35rem;
+    font-size: clamp(0.7rem, 1.35vw, 0.82rem);
+  }
+
+  .starter_kit {
+    padding-block: clamp(4.5rem, 8vw, 5.5rem) clamp(5rem, 9vw, 6rem);
+  }
+
+  .starter_kit_inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 4rem);
+    width: calc(100% - (var(--products_gutter) * 2));
+    text-align: center;
+  }
+
+  .starter_kit_copy {
+    max-width: 38rem;
+    padding-bottom: 0;
+  }
+
+  .starter_kit_title {
+    font-size: clamp(1.65rem, 3.4vw, 2.1rem);
+  }
+
+  .starter_kit_desc {
+    margin-top: 0.75rem;
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+  }
+
+  .starter_kit_cta {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + clamp(20rem, 42vw, 27rem));
+    z-index: 5;
+    min-width: clamp(10rem, 25vw, 13rem);
+    transform: translateX(-50%);
+  }
+
+  .starter_kit_character {
+    right: -1.5rem;
+    bottom: -2rem;
+    width: clamp(8rem, 18vw, 11rem);
+    height: auto;
+  }
+
+  .starter_kit_list {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: clamp(0.6rem, 1.8vw, 1.1rem);
+    width: 100%;
+    padding-bottom: clamp(4.5rem, 8vw, 5.5rem);
+  }
+
+  .starter_kit_card,
+  .starter_kit_card:nth-child(2),
+  .starter_kit_card:nth-child(3) {
+    width: min(29%, 13.5rem);
+    margin-left: 0;
+    padding: clamp(0.8rem, 1.8vw, 1.15rem) clamp(0.55rem, 1.2vw, 0.9rem) clamp(1rem, 2vw, 1.3rem);
+  }
+
+  .starter_kit_best {
+    width: clamp(3.25rem, 7vw, 4.5rem);
+    top: -1.4rem;
+    left: -1rem;
+  }
+
+  .starter_kit_name {
+    font-size: clamp(0.75rem, 1.55vw, 0.95rem);
+  }
+
+  /* 아래는 80px 유지 (푸터까지의 여백) */
+  .brand_keyword {
+    padding-top: clamp(3.5rem, 7vw, 4.5rem);
+  }
+
+  .keyword_row {
+    height: clamp(3.5rem, 7vw, 4.5rem);
+  }
+
+  .keyword_group {
+    gap: clamp(0.8rem, 2vw, 1.25rem);
+    padding-right: clamp(0.8rem, 2vw, 1.25rem);
+    font-size: clamp(2rem, 4.4vw, 2.8rem);
+  }
+
+  .keyword_group img {
+    width: clamp(1.8rem, 4vw, 2.5rem);
+  }
+
+  .site_footer {
+    padding: clamp(3.5rem, 7vw, 4.5rem) 0 clamp(2.5rem, 5vw, 3.25rem);
+  }
+
+  .site_footer_inner {
+    flex-wrap: nowrap;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-inline: var(--products_gutter);
+  }
+
+  .footer_left,
+  .footer_right {
+    gap: 1.25rem;
+  }
+
+  .footer_logo img {
+    width: clamp(8.5rem, 18vw, 11.5rem);
+  }
+
+  .footer_links {
+    gap: 0.15rem;
+  }
+
+  .footer_links button,
+  .footer_left small,
+  .footer_right address {
+    font-size: clamp(0.65rem, 1.3vw, 0.82rem);
+  }
+
+  .family_site_button {
+    padding: 0.65rem clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+  }
+
+  .footer_sns img {
+    width: clamp(2rem, 4.5vw, 2.75rem);
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 767px) {
+
+  .products_main {
+    --products_gutter: clamp(1.25rem, 6.15vw, 1.75rem);
+  }
+
+  .site_header_inner {
+    position: relative;
+    width: calc(100% - clamp(2.5rem, 12.3vw, 3.5rem));
+    min-height: 3.75rem;
+    padding: 1rem 0;
+  }
+
+  /* 햄버거가 진짜 버튼이 되면서 site_header_left 안으로 들어왔으므로,
+     가운데로 보내는 것은 줄(왼쪽 햄버거 / 가운데 로고) 이 아니라 로고 하나뿐 */
+  .site_header_left {
+    position: static;
+    transform: none;
+  }
+
+  .site_logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .nav_toggle {
+    width: 1rem;
+    height: 0.875rem;
+  }
+
+  .nav_toggle_bars,
+  .nav_toggle_bars::before,
+  .nav_toggle_bars::after {
+    height: 2px;
+  }
+
+  .nav_toggle_bars {
+    top: calc(50% - 1px);
+  }
+
+  .nav_toggle_bars::before {
+    top: -6px;
+  }
+
+  .nav_toggle_bars::after {
+    top: 6px;
+  }
+
+  .nav_toggle[aria-expanded="true"] .nav_toggle_bars::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .nav_toggle[aria-expanded="true"] .nav_toggle_bars::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  .primary_nav {
+    display: none;
+  }
+
+  .site_logo_mark {
+    width: clamp(7rem, 29vw, 8.5rem);
+  }
+
+  .site_search {
+    margin-left: auto;
+  }
+
+  .site_search_input {
+    position: absolute;
+    right: 1.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .search_button img {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .products_hero {
+    height: clamp(44rem, 180vw, 48rem);
+    min-height: 0;
+    padding-block: clamp(6.25rem, 23vw, 7.5rem) 0;
+  }
+
+  .products_hero_title {
+    font-size: clamp(1.65rem, 8vw, 2.15rem);
+    line-height: 0.94;
+  }
+
+
+  .hero_splash {
+    top: 78%;
+    width: clamp(26rem, 125vw, 34rem);
+  }
+
+
+  .hero_bottle_rice {
+    left: 2%;
+    top: 27%;
+    height: 22%;
+  }
+
+
+  .hero_bottle_draft {
+    left: 5%;
+    top: 52%;
+    height: 28%;
+  }
+
+
+  .hero_bottle_prebiotics {
+    left: 96%;
+    top: 32%;
+    height: 24%;
+  }
+
+
+  .hero_bottle_strawberry {
+    left: 96%;
+    top: 56%;
+    height: 28%;
+  }
+
+
+  .hero_bottle_center {
+    top: 78%;
+    height: 47%;
+  }
+
+  .products_content_layer {
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .experience_filter {
+    padding-top: clamp(3rem, 14vw, 4rem);
+  }
+
+  .experience_filter_title {
+    font-size: clamp(1.05rem, 4.8vw, 1.3rem);
+    letter-spacing: -0.03em;
+  }
+
+  .craving_search {
+    width: min(100%, 22rem);
+    height: 2.75rem;
+    margin-top: 1.25rem;
+    padding-inline: 1rem;
+    border-radius: 0.65rem;
+  }
+
+  .craving_search_input {
+    font-size: clamp(0.68rem, 3vw, 0.8rem);
+  }
+
+  .craving_search_button,
+  .craving_search_icon {
+    width: 1.65rem;
+    height: 1.5rem;
+  }
+
+  .experience_tags {
+    flex-wrap: nowrap;
+    gap: clamp(0.6rem, 3.5vw, 0.9rem);
+    margin-top: 0.75rem;
+  }
+
+  .experience_tag {
+    padding-inline: 0;
+    font-size: clamp(0.6rem, 2.7vw, 0.72rem);
+    white-space: nowrap;
+  }
+
+  .product_showcase {
+    padding-block: clamp(4.25rem, 19vw, 5.5rem) clamp(4rem, 18vw, 5rem);
+  }
+
+  .product_showcase_title {
+    max-width: clamp(15.5rem, 56vw, 20rem);
+    margin-inline: auto;
+    font-size: clamp(1.9rem, 8.2vw, 3rem);
+    line-height: 1.3;
+  }
+
+  .product_category {
+    margin-top: clamp(3.75rem, 14.6vw, 5rem);
+  }
+
+  .product_category li:not(:has(.is_active)) {
+    display: none;
+  }
+
+  .category_button {
+    min-width: clamp(9.25rem, 40.9vw, 14rem);
+    height: clamp(2.5rem, 9.85vw, 3.375rem);
+    padding-inline: 1.25rem;
+    font-size: clamp(0.7rem, 2.6vw, 0.875rem);
+  }
+
+  .category_button.is_active::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: 0.75rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-0.15rem) rotate(45deg);
+  }
+
+
+  .product_grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 5.5vw, 1.875rem);
+
+    max-width: none;
+    margin: clamp(2.75rem, 11vw, 3.75rem) auto 0;
+
+    transition:
+      transform 220ms ease,
+      opacity 160ms ease;
+
+    touch-action: pan-y;
+  }
+
+
+  @media (pointer: fine) {
+    .product_grid {
+      cursor: grab;
+    }
+  }
+
+
+  .product_grid.is_mobile_dragging {
+    transform:
+      translateX(
+        var(--mobile-drag-offset, 0px)
+      );
+
+    transition: none;
+
+    user-select: none;
+  }
+
+
+  @media (pointer: fine) {
+    .product_grid.is_mobile_dragging {
+      cursor: grabbing;
+    }
+  }
+
+
+  .product_grid img {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
+
+  .product_grid.is_mobile_page_leaving {
+    opacity: 0;
+
+    transform:
+      translateX(
+        calc(var(--mobile-page-direction, 1) * -1.5rem)
+      );
+  }
+
+
+  .product_grid.is_mobile_page_entering {
+    opacity: 0;
+
+    transform:
+      translateX(
+        calc(var(--mobile-page-direction, 1) * 1.5rem)
+      );
+
+    transition: none;
+  }
+
+  .product_card {
+    height: clamp(7.625rem, 33.75vw, 11.5625rem);
+    min-height: 0;
+
+    border-radius: clamp(0.75rem, 3vw, 1rem);
+
+    overflow: hidden;
+  }
+
+  .product_card.is_mobile_page_hidden {
+    display: none;
+  }
+
+
+  .product_card > article {
+    display: grid;
+    grid-template-columns: 44.5% minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-content: stretch;
+    align-items: end;
+    column-gap: clamp(0.75rem, 3.5vw, 1.25rem);
+    padding: 0 clamp(0.85rem, 4vw, 1.15rem) 0 0;
+
+    overflow: hidden;
+
+    text-align: left;
+  }
+
+  .product_media {
+    grid-row: 1 / 3;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .product_tone {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    border-radius: 0 999px 999px 0;
+
+    transform: none;
+
+    transition: none;
+  }
+
+  .product_fruit {
+    top: 50%;
+    width: 95%;
+
+    opacity: 1;
+
+    transform: translate(-50%, -50%);
+
+    transition: none;
+  }
+
+  .product_bottle {
+    transition: none;
+  }
+
+  .product_card > article:hover,
+  .product_card > article:focus-visible,
+  .product_card > article:focus-within {
+    box-shadow: none;
+  }
+
+  .product_card > article:hover .product_tone,
+  .product_card > article:focus-visible .product_tone,
+  .product_card > article:focus-within .product_tone {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 0 999px 999px 0;
+
+    transform: none;
+  }
+
+  .product_card > article:hover .product_bottle,
+  .product_card > article:focus-visible .product_bottle,
+  .product_card > article:focus-within .product_bottle {
+    transform: translate(-50%, -50%);
+  }
+
+  .product_card > article:hover .product_fruit,
+  .product_card > article:focus-visible .product_fruit,
+  .product_card > article:focus-within .product_fruit {
+    transform: translate(-50%, -50%);
+  }
+
+  .product_name {
+    align-self: end;
+    min-width: 0;
+    margin-top: 0;
+    font-size: clamp(0.875rem, 3.5vw, 1.25rem);
+    line-height: 1.25;
+  }
+
+  .product_taste {
+    align-self: start;
+    margin-top: 0.5rem;
+    font-size: clamp(0.75rem, 3vw, 1rem);
+    line-height: 1.45;
+  }
+
+  .product_card[data-product="prebiotics"] .product_name {
+    max-width: 12rem;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .view_all_wrap {
+    display: none;
+  }
+
+  .mobile_product_pagination {
+    --mobile-product-page-gap: clamp(0.75rem, 3.5vw, 1rem);
+
+    align-items: center;
+    justify-content: center;
+    gap: var(--mobile-product-page-gap);
+
+    min-height: 1.75rem;
+    margin-top: clamp(3.25rem, 20vw, 7rem);
+
+  }
+
+  .mobile_product_pagination:not([hidden]) {
+    display: flex;
+  }
+
+  .mobile_product_page_dot {
+    display: block;
+
+    width: 0.625rem;
+    height: 0.625rem;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: var(--makgeolli_light1);
+
+    cursor: pointer;
+
+    transition:
+      transform 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .mobile_product_page_dot.is_active {
+    width: 1.75rem;
+    height: 1.75rem;
+
+    border-radius: 0;
+
+    background:
+      url('products_asset/icon/cup.svg')
+      center / contain
+      no-repeat;
+  }
+
+  .mobile_product_page_dot:not(.is_active):hover {
+    background: var(--bekseju_dark4);
+
+    transform: scale(1.15);
+  }
+
+  .view_all_button {
+    font-size: 0.8rem;
+  }
+
+  .starter_kit {
+    padding-block: clamp(3.75rem, 17vw, 4.75rem) clamp(4rem, 18vw, 5rem);
+  }
+
+  .starter_kit_inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0;
+    width: calc(100% - (var(--products_gutter) * 2));
+    text-align: center;
+  }
+
+  .starter_kit_copy {
+    display: contents;
+  }
+
+  .starter_kit_title {
+    font-size: clamp(1.3rem, 5.8vw, 1.6rem);
+  }
+
+  .starter_kit_desc {
+    max-width: 18rem;
+    margin-top: 0.75rem;
+    font-size: clamp(0.7rem, 3vw, 0.82rem);
+  }
+
+  .starter_kit_character {
+    right: -0.75rem;
+    top: -1rem;
+    bottom: auto;
+    width: clamp(5rem, 23vw, 6.5rem);
+    height: auto;
+  }
+
+
+  .starter_kit_list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1rem, 5vw, 1.5rem);
+    width: 100%;
+    margin-top: clamp(2.5rem, 12vw, 3.25rem);
+  }
+
+
+  .starter_kit_card,
+  .starter_kit_card:nth-child(2),
+  .starter_kit_card:nth-child(3) {
+    width: clamp(10.5rem, 48vw, 12.5rem);
+    margin-left: 0;
+    padding: 1rem 0.8rem 1.25rem;
+    transition: none;
+  }
+
+  .starter_kit_card:nth-child(1) {
+    margin-right: clamp(3rem, 15vw, 4.5rem);
+    transform: rotate(-5deg);
+  }
+
+  .starter_kit_card:nth-child(2) {
+    margin-left: clamp(3.5rem, 17vw, 5rem);
+    transform: rotate(7deg);
+  }
+
+  .starter_kit_card:nth-child(3) {
+    margin-right: clamp(2rem, 10vw, 3rem);
+    transform: rotate(-14deg);
+  }
+
+
+  .starter_kit_best {
+    top: -1.25rem;
+    left: -1rem;
+    width: clamp(3.5rem, 16vw, 4.25rem);
+  }
+
+  .starter_kit_name {
+    font-size: clamp(0.78rem, 3.5vw, 0.9rem);
+  }
+
+  .starter_kit_cta {
+    order: 3;
+    min-width: 10rem;
+    height: 2.65rem;
+    margin-top: clamp(2.75rem, 13vw, 3.5rem);
+    font-size: 0.72rem;
+  }
+
+  /* 아래는 80px 유지 (푸터까지의 여백) */
+  .brand_keyword {
+    padding-top: clamp(2.75rem, 13vw, 3.5rem);
+  }
+
+  .keyword_row {
+    height: clamp(2.75rem, 12vw, 3.25rem);
+  }
+
+  .keyword_row + .keyword_row {
+    margin-top: 0.25rem;
+  }
+
+  .keyword_group {
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+  }
+
+  .keyword_group img {
+    width: clamp(1.5rem, 7vw, 1.85rem);
+  }
+
+  .site_footer {
+    padding: clamp(3rem, 14vw, 4rem) 0 2rem;
+  }
+
+  .site_footer_inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding-inline: var(--products_gutter);
+  }
+
+  .footer_left,
+  .footer_right {
+    width: 100%;
+    max-width: none;
+    gap: 1rem;
+  }
+
+  .footer_logo img {
+    width: clamp(7.5rem, 34vw, 9rem);
+  }
+
+  .footer_links {
+    gap: 0.2rem;
+  }
+
+  .footer_links button,
+  .footer_left small,
+  .footer_right address {
+    font-size: clamp(0.65rem, 2.8vw, 0.75rem);
+  }
+
+  .footer_right {
+    align-items: stretch;
+  }
+
+  .family_site {
+    order: 3;
+  }
+
+  .family_site_button {
+    justify-content: center;
+    width: 100%;
+    padding: 0.7rem 1.25rem;
+    font-size: 0.8rem;
+  }
+
+  .footer_right address {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .footer_sns {
+    justify-content: flex-end;
+    margin-top: -2.75rem;
+  }
+
+  .footer_sns img {
+    width: 2rem;
+  }
+
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   최소 360px 대응
+========================================================= */
+
+@media (max-width: 26.25rem) {
+
+  .product_grid {
+    gap:
+      1rem 0.75rem;
+  }
+
+
+  .experience_tags {
+    gap:
+      0.5rem 1rem;
+  }
+
+
+  .craving_search {
+    padding-inline:
+      1rem;
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .products_main * {
+
+    animation:
+      none !important;
+
+    transition:
+      none !important;
+  }
+
+
+  .keyword_track {
+    transform: none;
+  }
+
+
+  .products_hero_inner,
+  .products_hero_stage,
+  .hero_splash,
+  .hero_bottle,
+  .products_content_layer,
+  .products_hero_dim {
+
+    transition:
+      none !important;
+
+    animation:
+      none !important;
+  }
+
+}
+
+
+/* =========================================================
+   TOP 버튼 위의 캐릭터
+
+   TOP 과는 다른 버튼이라 button 밖에 있음.
+   자리(위치·폭·간격)는 common.css 의 .site_top_button 과 같은 값을 써서
+   예전처럼 TOP 바로 위에 겹쳐 서게 함
+========================================================= */
+
+.products_top_stack {
+  position: fixed;
+
+  right: clamp(1rem, 2.1vw, 2.5rem);
+  bottom: clamp(1rem, 2.1vw, 2.5rem);
+
+  z-index: 100;
+
+  display: grid;
+  justify-items: center;
+  align-items: center;
+
+  /* 캐릭터와 TOP 그림 사이 간격 */
+  row-gap: 8.4px;
+
+  /* common.css 의 TOP 버튼과 같은 값 (원본의 60%) */
+  width: clamp(2.4rem, 3.18vw, 3.7875rem);
+
+  /* 빈 자리로 뒤쪽 클릭을 막지 않게 */
+  pointer-events: none;
+}
+
+
+/* 자리는 위 상자가 잡으므로 버튼은 흐름 안에 둠 */
+.products_top_stack .site_top_button {
+  position: static;
+
+  width: 100%;
+
+  pointer-events: auto;
+}
+
+
+.products_top_character {
+  display: block;
+
+  /*
+    원래는 스택 폭의 78% 였는데, 그러면 TOP 버튼 크기를 줄일 때
+    캐릭터까지 같이 줄어든다.
+    캐릭터는 원본 크기를 지켜야 하므로 스택에서 떼어 내
+    "예전 스택 폭 clamp(4rem, 5.3vw, 6.3125rem) 의 78%" 를 직접 적어 둠.
+  */
+  width: clamp(3.12rem, 4.134vw, 4.923125rem);
+  height: auto;
+
+  /* reset.css 의 img { max-width: 100% } 가 스택 폭에 가둬 버림.
+     이제 캐릭터가 스택보다 커야 해서 풀어 준다 */
+  max-width: none;
+
+  margin: 0;
+
+  object-fit: contain;
+
+  /* TOP 버튼과 같이 나타나고 같이 사라짐 */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem);
+
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease,
+    visibility 260ms ease;
+
+  pointer-events: none;
+}
+
+
+.products_top_stack:has(.site_top_button.is_visible)
+.products_top_character {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+
+@media (max-width: 80rem) {
+  .products_top_stack {
+    right: clamp(1.5rem, 3.5vw, 2.25rem);
+    bottom: clamp(1.5rem, 3.5vw, 2.25rem);
+    row-gap: 0.3rem;
+    width: clamp(2.25rem, 4.8vw, 3rem);
+  }
+
+  /* 예전 스택 폭 clamp(3.75rem, 8vw, 5rem) 의 78% */
+  .products_top_character {
+    width: clamp(2.925rem, 6.24vw, 3.9rem);
+  }
+}
+
+
+@media (max-width: 48rem) {
+  .products_top_stack {
+    right: 1rem;
+    bottom: 1rem;
+    row-gap: 0.24rem;
+    width: clamp(1.95rem, 9vw, 2.25rem);
+  }
+
+  /* 예전 스택 폭 clamp(3.25rem, 15vw, 3.75rem) 의 78% */
+  .products_top_character {
+    width: clamp(2.535rem, 11.7vw, 2.925rem);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .products_top_character {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   COMING SOON TOAST
+
+   준비중인 버튼(BEKSEJU / YEDAMCHEONG / SOJU / VIEW ALL)을
+   눌렀을 때 화면 아래에 잠깐 떴다 사라지는 작은 반투명 안내.
+========================================================= */
+
+.coming_soon_toast {
+  position: fixed;
+
+  left: 50%;
+  bottom: clamp(2rem, 6vh, 4.5rem);
+
+  /* TOP 버튼 묶음(z-index: 100)보다 위 */
+  z-index: 200;
+
+  max-width: calc(100% - 2.5rem);
+
+  padding:
+    0.75rem 1.5rem;
+
+  /* 위 4px / 아래 32px */
+  border-radius:
+    4px 4px 32px 32px;
+
+  /* bekseju_dark1(#4C3B33) 투명도 70% */
+  background:
+    rgba(76, 59, 51, 0.7);
+
+  background:
+    color-mix(
+      in srgb,
+      var(--bekseju_dark1) 70%,
+      transparent
+    );
+
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+
+  box-shadow:
+    0 6px 20px
+    rgba(0, 0, 0, 0.18);
+
+  font:
+    600
+    clamp(0.8125rem, 1vw, 0.9375rem) / 1.4
+    var(--font-Pretendard);
+
+  letter-spacing: 0.02em;
+
+  color: #fff;
+
+  text-align: center;
+
+  /* 안내가 뒤쪽 클릭을 막지 않게 */
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform:
+    translate(-50%, 0.5rem);
+
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 220ms ease;
+}
+
+
+.coming_soon_toast.is_visible {
+  opacity: 1;
+  visibility: visible;
+
+  transform:
+    translate(-50%, 0);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .coming_soon_toast {
+    transition:
+      opacity 220ms ease,
+      visibility 220ms ease;
+
+    transform:
+      translate(-50%, 0);
+  }
+}
+
+
+/* =========================================================
+   TABLET FIGMA REFINEMENT (768px - 1024px)
+
+   Desktop markup is shared with tablet. These additions only become
+   visible in the tablet range so the existing PC composition is kept.
+========================================================= */
+
+.tablet_product_carousel {
+  display: contents;
+}
+
+
+.tablet_product_carousel_arrow,
+.tablet_product_pagination {
+  display: none;
+}
+
+
+.mobile_product_pagination {
+  display: none;
+}
+
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+  .products_main {
+    --products_gutter: 2.5rem;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #f8f4f2 98.893%
+      );
+  }
+
+
+  /* ---------- Tablet header ---------- */
+
+  .site_header {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+
+  .site_header_inner {
+    justify-content: flex-start;
+
+    width: calc(100% - 5rem);
+    min-height: 6.25rem;
+    height: 6.25rem;
+    padding: 0;
+
+    column-gap: 1.625rem;
+  }
+
+
+  /* 햄버거 자체 치수는 common.css 태블릿 블록(24 x 16) 을 그대로 씀 */
+
+  .site_header_left {
+    position: static;
+
+    gap: 1.625rem;
+
+    transform: none;
+  }
+
+
+  .site_logo_mark {
+    width: 12.5rem;
+  }
+
+
+  .primary_nav {
+    display: none;
+  }
+
+
+  .site_search_input {
+    position: static;
+
+    transform: none;
+  }
+
+
+  .search_button img {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+
+  /* ---------- Hero / curation ---------- */
+
+  .products_hero {
+    height: 58.5625rem;
+    min-height: 0;
+    padding: 7.75rem 0 0;
+
+    background:
+      linear-gradient(
+        180deg,
+        rgba(250, 248, 247, 0) 0%,
+        #c7b7ac 100%
+      );
+  }
+
+
+  .products_hero_inner {
+    width: 100%;
+  }
+
+
+  .products_hero_title {
+    margin-top: 0;
+
+    font-size: 4rem;
+    line-height: 0.9;
+    letter-spacing: -0.08rem;
+  }
+
+
+  .hero_splash {
+    top: 36.625rem;
+
+    width: 61.25rem;
+  }
+
+
+  .hero_bottle_center {
+    top: 44.5625rem;
+
+    height: 34.625rem;
+  }
+
+
+  .hero_bottle_rice {
+    left: 9.5%;
+    top: 39.3%;
+
+    height: 16.5rem;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(53.71deg);
+  }
+
+
+  .hero_bottle_draft {
+    left: 14%;
+    top: 88%;
+
+    height: 19.9375rem;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(16.73deg);
+  }
+
+
+  .hero_bottle_prebiotics {
+    left: 88%;
+    top: 36%;
+
+    height: 15.25rem;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(19.28deg);
+  }
+
+
+  .hero_bottle_strawberry {
+    left: 89.5%;
+    top: 88%;
+
+    height: 20.1875rem;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(-25.38deg);
+  }
+
+
+  .products_content_layer {
+    min-height: 0;
+
+    border-radius: 0;
+
+    box-shadow: none;
+  }
+
+
+  /* ---------- Search / filtering ---------- */
+
+  .experience_filter {
+    padding-top: 6.6875rem;
+
+    background: #faf8f7;
+  }
+
+
+  .experience_filter_title {
+    font-size: 1.75rem;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+
+  .craving_search {
+    width: 35.625rem;
+    height: 3.75rem;
+    margin-top: 2.5rem;
+    padding-inline: 1.4375rem;
+
+    border-radius: 0.9375rem;
+  }
+
+
+  .craving_search_input {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+
+  .craving_search_button {
+    width: 1.6492rem;
+    height: 1.4872rem;
+  }
+
+
+  .craving_search_icon {
+    width: 1.6492rem;
+    height: 1.4872rem;
+  }
+
+
+  .experience_tags {
+    flex-wrap: nowrap;
+
+    gap: 1.79375rem;
+    margin-top: 1.25rem;
+  }
+
+
+  .experience_tag {
+    padding: 0;
+
+    font-size: 1.125rem;
+    font-weight: 400;
+
+    text-decoration: none;
+  }
+
+
+  .experience_tag.is_active::after {
+    content: none;
+  }
+
+
+  /* ---------- Product showcase ---------- */
+
+  .product_showcase {
+    padding: 10.6875rem 0 7.75rem;
+
+    background: #faf8f7;
+  }
+
+
+  .product_showcase_title {
+    font-size: 2rem;
+    line-height: 1.3;
+    letter-spacing: -0.04rem;
+  }
+
+
+  .product_category {
+    gap: 0.75rem;
+    margin-top: 3.75rem;
+  }
+
+
+  .category_button {
+    width: auto;
+    min-width: 0;
+    height: 3.375rem;
+    padding: 0 1.75rem;
+
+    border-radius: 0.25rem 0.25rem 1.75rem 1.75rem;
+
+    font-size: 0.875rem;
+  }
+
+
+  .category_button[aria-disabled="true"] {
+    opacity: 1;
+  }
+
+
+  .tablet_product_carousel {
+    display: grid;
+    grid-template-columns: 32.5rem;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    margin-top: 3.125rem;
+  }
+
+
+  .tablet_product_carousel.has_tablet_pages {
+    grid-template-columns: 3.75rem 32.5rem 3.75rem;
+    column-gap: 1.875rem;
+  }
+
+
+  .tablet_product_carousel_arrow {
+    display: none;
+    place-items: center;
+
+    width: 3.75rem;
+    height: 3.75rem;
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: var(--bekseju_dark1);
+
+    cursor: pointer;
+
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+
+  .tablet_product_carousel.has_tablet_pages
+  .tablet_product_carousel_arrow:not([hidden]) {
+    display: grid;
+  }
+
+
+  .tablet_product_carousel_arrow span {
+    display: block;
+
+    width: 1rem;
+    height: 1rem;
+
+    border-top: 0.125rem solid currentColor;
+    border-left: 0.125rem solid currentColor;
+  }
+
+
+  .tablet_product_carousel_arrow--previous {
+    grid-column: 1;
+  }
+
+
+  .tablet_product_carousel_arrow--previous span {
+    transform: rotate(-45deg);
+  }
+
+
+  .tablet_product_carousel_arrow--next {
+    grid-column: 3;
+  }
+
+
+  .tablet_product_carousel_arrow--next span {
+    transform: rotate(135deg);
+  }
+
+
+  .tablet_product_carousel_arrow:not(:disabled):hover {
+    transform: scale(1.08);
+  }
+
+
+  .tablet_product_carousel_arrow:disabled {
+    cursor: default;
+
+    opacity: 0.35;
+  }
+
+
+  .tablet_product_carousel .product_grid {
+    grid-column: 1;
+
+    grid-template-columns: repeat(2, 15rem);
+    grid-auto-rows: 21.875rem;
+    gap: 2.5rem;
+
+    width: 32.5rem;
+    max-width: 100%;
+    margin: 0;
+  }
+
+
+  .tablet_product_carousel.has_tablet_pages
+  .product_grid {
+    grid-column: 2;
+  }
+
+
+  .product_card.is_tablet_page_hidden {
+    display: none;
+  }
+
+
+  .product_card {
+    width: 15rem;
+    height: 21.875rem;
+
+    border-radius: 0.5rem;
+  }
+
+
+  .product_card > article {
+    display: block;
+
+    height: 21.875rem;
+    min-height: 21.875rem;
+    padding: 0;
+
+    overflow: hidden;
+
+    border-radius: inherit;
+
+    box-shadow: none;
+  }
+
+
+  .product_media {
+    position: absolute;
+    inset: 0 auto auto 0;
+
+    width: 15rem;
+    height: 16.875rem;
+
+    aspect-ratio: auto;
+  }
+
+
+  .product_tone {
+    top: 8.8125rem;
+
+    width: 12.875rem;
+    height: 12.875rem;
+
+    border-radius: 50%;
+
+    transition: none;
+  }
+
+
+  .product_card[data-product="prebiotics"]
+  .product_tone {
+    background: #fdfaf7;
+  }
+
+
+  .product_card[data-product="strawberry"]
+  .product_tone {
+    background: #f1898a;
+  }
+
+
+  .product_bottle {
+    top: 1.25rem;
+
+    height: 15.625rem;
+
+    filter:
+      drop-shadow(
+        0 0.375rem 0.5rem
+        rgba(76, 59, 51, 0.12)
+      );
+
+    transform: translateX(-50%);
+
+    transition: none;
+  }
+
+
+  .product_fruit {
+    top: 8.8125rem;
+
+    width: 12.75rem;
+
+    opacity: 1;
+
+    transform: translate(-50%, -50%);
+
+    transition: none;
+  }
+
+
+  .product_card > article:hover,
+  .product_card > article:focus-visible,
+  .product_card > article:focus-within {
+    box-shadow: none;
+  }
+
+
+  .product_card > article:hover
+  .product_tone,
+  .product_card > article:focus-visible
+  .product_tone,
+  .product_card > article:focus-within
+  .product_tone {
+    width: 12.875rem;
+    height: 12.875rem;
+
+    border-radius: 50%;
+  }
+
+
+  .product_card > article:hover
+  .product_bottle,
+  .product_card > article:focus-visible
+  .product_bottle,
+  .product_card > article:focus-within
+  .product_bottle {
+    transform: translateX(-50%);
+  }
+
+
+  .product_card > article:hover
+  .product_fruit,
+  .product_card > article:focus-visible
+  .product_fruit,
+  .product_card > article:focus-within
+  .product_fruit {
+    transform: translate(-50%, -50%);
+  }
+
+
+  .product_name,
+  .product_taste {
+    position: absolute;
+    right: 0.75rem;
+    left: 0.75rem;
+
+    width: auto;
+    margin: 0;
+
+    overflow: hidden;
+
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+
+  .product_name {
+    top: 16.875rem;
+
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+
+  .product_taste {
+    top: 19.0625rem;
+
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+
+  .product_taste[data-tablet-taste] {
+    font-size: 0;
+  }
+
+
+  .product_taste[data-tablet-taste]::before {
+    content: attr(data-tablet-taste);
+
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+
+  .tablet_product_pagination {
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+
+    min-height: 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+
+  .tablet_product_pagination:not([hidden]) {
+    display: flex;
+  }
+
+
+  .tablet_product_page_dot {
+    display: block;
+
+    width: 0.625rem;
+    height: 0.625rem;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: var(--makgeolli_light1);
+
+    cursor: pointer;
+
+    transition:
+      transform 180ms ease,
+      background-color 180ms ease;
+  }
+
+
+  .tablet_product_page_dot.is_active {
+    width: 1.75rem;
+    height: 1.75rem;
+
+    border-radius: 0;
+
+    background:
+      url('products_asset/icon/cup.svg')
+      center / contain
+      no-repeat;
+  }
+
+
+  .tablet_product_page_dot:not(.is_active):hover {
+    background: var(--bekseju_dark4);
+
+    transform: scale(1.15);
+  }
+
+
+  .view_all_wrap {
+    display: none;
+  }
+
+
+  /* ---------- Beginner's starter kit ---------- */
+
+  .starter_kit {
+    box-sizing: border-box;
+
+    height: 48.552rem;
+    min-height: 0;
+    padding: 5.625rem 3.75rem;
+
+    overflow: hidden;
+
+    background: #f6f0ec;
+  }
+
+
+  .starter_kit_inner {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 21.677rem auto;
+    gap: 2.8125rem;
+
+    width: min(100%, 40.5rem);
+    min-height: 37.302rem;
+    height: 37.302rem;
+  }
+
+
+  .starter_kit_copy {
+    position: static;
+
+    display: flex;
+    flex-direction: column;
+    grid-row: 1;
+    align-items: center;
+
+    max-width: none;
+    padding: 0;
+
+    text-align: center;
+  }
+
+
+  .starter_kit_title {
+    font-size: 2rem;
+    line-height: 1.3;
+    letter-spacing: -0.04rem;
+  }
+
+
+  .starter_kit_desc {
+    margin-top: 0.625rem;
+
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+
+  .starter_kit_cta {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    z-index: 5;
+
+    min-width: 14.5625rem;
+    height: 3.375rem;
+    margin: 0;
+
+    border-radius: 0.25rem 0.25rem 2rem 2rem;
+
+    font-size: 1.25rem;
+
+    /* GSAP preserves this centering while it animates the CTA. */
+    transform: translateX(-50%);
+  }
+
+
+  .starter_kit_character {
+    top: 0.75rem;
+    right: 0;
+    bottom: auto;
+
+    width: 8.4375rem;
+    height: 8.4375rem;
+
+    opacity: 0.15;
+
+    /* Preserve the illustration flip while GSAP controls transform. */
+    rotate: 180deg;
+    scale: 1 -1;
+  }
+
+
+  .starter_kit_list {
+    position: relative;
+    grid-row: 2;
+
+    display: block;
+
+    width: 39.732rem;
+    height: 21.677rem;
+    padding: 0;
+    margin: 0 auto;
+  }
+
+
+  .starter_kit_card,
+  .starter_kit_card:nth-child(2),
+  .starter_kit_card:nth-child(3) {
+    position: absolute;
+
+    box-sizing: border-box;
+
+    width: 12.5rem;
+    height: 16.667rem;
+    margin: 0;
+    padding: 2.291rem 0.667rem 1.75rem;
+
+    border-radius: 2.042rem;
+
+    background: #eadfd8;
+
+    box-shadow:
+      0.042rem 0.042rem 0.167rem
+      rgba(0, 0, 0, 0.1);
+
+    transition: none;
+  }
+
+
+  .starter_kit_card:nth-child(1) {
+    top: 0.5625rem;
+    left: 0;
+    z-index: 3;
+
+    transform: rotate(4.76deg);
+  }
+
+
+  .starter_kit_card:nth-child(2) {
+    top: 3.5625rem;
+    left: 12.0625rem;
+    z-index: 2;
+
+    transform: rotate(-7.09deg);
+  }
+
+
+  .starter_kit_card:nth-child(3) {
+    top: 0;
+    left: 23.444rem;
+    z-index: 1;
+
+    transform: rotate(14.5deg);
+  }
+
+
+  .starter_kit_visual {
+    width: 11.124rem;
+    height: 9.082rem;
+
+    aspect-ratio: auto;
+  }
+
+
+  .starter_kit_splash {
+    width: 11.087rem;
+    height: 9.082rem;
+
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+
+  .starter_kit_can {
+    top: 5.875rem;
+    left: 3.919rem;
+
+    width: 3.333rem;
+    height: 5.624rem;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(-12deg);
+  }
+
+
+  .starter_kit_bottle {
+    top: 3.7125rem;
+    left: 6.8125rem;
+
+    width: 3.125rem;
+    height: 9.791rem;
+
+    filter: none;
+
+    transform:
+      translate(-50%, -50%)
+      rotate(9deg);
+  }
+
+
+  .starter_kit_name {
+    margin-top: 0.5416rem;
+
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+
+  .starter_kit_best {
+    top: -1.875rem;
+    left: -0.5rem;
+
+    width: 5.297rem;
+
+    border-width: 0.25rem;
+
+    font-size: 1.6875rem;
+
+    opacity: 1;
+    visibility: visible;
+
+    transform: rotate(-12deg);
+  }
+
+
+  /* Static fallback when JavaScript motion is unavailable. */
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_inner,
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_title,
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_desc {
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: none !important;
+  }
+
+
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_cta {
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: translateX(-50%) !important;
+  }
+
+
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_character {
+    opacity: 0.15 !important;
+    visibility: visible !important;
+
+    rotate: 180deg !important;
+    scale: 1 -1 !important;
+    transform: none !important;
+  }
+
+
+  .starter_kit:not(.is-tablet-motion-ready) .starter_kit_card {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+
+  /* ---------- Marquee ---------- */
+
+  .brand_keyword {
+    padding: 3.5625rem 0;
+
+    background: #faf8f7;
+  }
+
+
+  .keyword_row {
+    height: 9.5rem;
+  }
+
+
+  .keyword_row + .keyword_row {
+    margin-top: 0;
+  }
+
+
+  .keyword_group {
+    gap: 0.59375rem;
+    padding-right: 0.59375rem;
+
+    font-size: 3.75rem;
+    line-height: 0.9;
+    letter-spacing: -0.075rem;
+  }
+
+
+  .keyword_group img {
+    width: 4.0625rem;
+    max-height: 2.8125rem;
+  }
+}
